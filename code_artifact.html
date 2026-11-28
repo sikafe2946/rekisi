@@ -1,0 +1,2118 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>歴史マスター｜テキスト問題演習アプリ</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-paper: #FAF8F5;
+      --ink-primary: #1E293B;
+      --ink-secondary: #64748B;
+      --accent-vermilion: #D94F3D;
+      --accent-indigo: #3B4CCA;
+      --accent-sage: #10B981;
+    }
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    html, body {
+      font-family: 'Noto Sans JP', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #EFECE6;
+      color: var(--ink-primary);
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+    .app-shell {
+      width: 100%;
+      max-width: 100%;
+      margin: 0 auto;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-paper);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    @media (min-width: 640px) {
+      .app-shell {
+        max-width: 440px;
+        height: calc(100vh - 32px);
+        margin-top: 16px;
+        margin-bottom: 16px;
+        border-radius: 32px;
+        overflow: hidden;
+        border: 1px solid rgba(30, 41, 59, 0.08);
+      }
+    }
+    .glass-header {
+      background: rgba(250, 248, 245, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(30, 41, 59, 0.07);
+      padding-top: max(12px, env(safe-area-inset-top));
+    }
+    .glass-nav {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid rgba(30, 41, 59, 0.08);
+      padding-bottom: max(8px, env(safe-area-inset-bottom));
+    }
+    .card-elevated {
+      background: #FFFFFF;
+      border: 1px solid rgba(30, 41, 59, 0.07);
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+    .blank-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 10px;
+      margin: 0 3px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.92em;
+      background: #FEF2F0;
+      color: #D94F3D;
+      border: 1.5px dashed #F2A69B;
+      vertical-align: baseline;
+    }
+    .blank-pill.revealed {
+      background: #ECFDF5;
+      color: #059669;
+      border: 1.5px solid #6EE7B7;
+    }
+    .red-sheet-mask {
+      background-color: #D94F3D;
+      color: transparent;
+      border-radius: 6px;
+      padding: 2px 8px;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.2s ease;
+      display: inline-block;
+    }
+    @keyframes slideUpFade {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-slide-up {
+      animation: slideUpFade 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="app">
+    <header class="glass-header sticky top-0 z-30 px-5 py-3 flex items-center justify-between min-h-[56px]">
+      <div class="flex items-center gap-2.5">
+        <button id="btn-back" class="hidden w-9 h-9 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-700 hover:bg-slate-50 active:scale-95 transition" aria-label="戻る">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <div id="header-title-wrap">
+          <div id="header-sub" class="text-[11px] font-semibold tracking-wider uppercase text-slate-400">HISTORY WORKBOOK</div>
+          <h1 id="header-title" class="text-[17px] font-extrabold text-slate-800 leading-tight">歴史マスター</h1>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <div id="header-right" class="flex items-center gap-2"></div>
+        <button id="btn-close" onclick="handleGlobalClose()" class="w-9 h-9 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-slate-800 hover:bg-slate-50 active:scale-95 transition" aria-label="閉じる" title="閉じる">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="main-content" class="flex-1 overflow-y-auto px-4 pt-4 pb-28 no-scrollbar"></main>
+
+    <div id="close-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl p-5 max-w-xs w-full shadow-xl space-y-4 animate-slide-up">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-800">学習を終了しますか？</h3>
+          <p class="text-xs text-slate-500 mt-1">進捗や復習リストは自動で保存されています。このままタブを閉じて終了できます。</p>
+        </div>
+        <div class="flex flex-col gap-2">
+          <button onclick="closeModal()" class="w-full py-2.5 rounded-xl bg-slate-800 text-white text-xs font-bold active:scale-95 transition">学習を続ける</button>
+          <button onclick="resetAllProgress()" class="w-full py-2.5 rounded-xl bg-rose-50 text-[#D94F3D] text-xs font-bold active:scale-95 transition">学習データをリセット</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200">
+      <div class="bg-slate-900/95 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg whitespace-nowrap" id="toast-text"></div>
+    </div>
+
+    <nav id="bottom-nav" class="glass-nav sticky bottom-0 z-30 px-4 py-2 flex items-center justify-around">
+      <button data-tab="home" class="nav-btn flex flex-col items-center gap-1 py-1 px-4 rounded-xl transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        <span class="text-[11px] font-bold">単元</span>
+      </button>
+      <button data-tab="list" class="nav-btn flex flex-col items-center gap-1 py-1 px-4 rounded-xl transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        <span class="text-[11px] font-bold">まとめ</span>
+      </button>
+      <button data-tab="review" class="nav-btn relative flex flex-col items-center gap-1 py-1 px-4 rounded-xl transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        <span class="text-[11px] font-bold">復習</span>
+        <span id="review-badge" class="hidden absolute top-0.5 right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-[#D94F3D] text-white text-[10px] font-bold flex items-center justify-center">0</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    const UNITS = [
+      {
+        id: "u25",
+        num: "25",
+        title: "帝国主義と世界分割",
+        chapter: "第1編 第4章 帝国主義の時代",
+        pages: "p.70〜71",
+        textbookPages: "教科書 p.100〜101",
+        color: "#D94F3D",
+        bgSoft: "#FEF2F0",
+        questions: [
+          {
+            id: "u25_q1", section: "p.70 むすびつく国家と企業", type: "blank", label: "空欄 ①",
+            prompt: "電気・石油を動力源に鉄鋼・機械・化学産業が成長した革命を〔 ① 〕革命という。",
+            answer: "第2次産業", accept: ["第2次産業", "第二次産業", "第２次産業"],
+            choices: ["第2次産業", "第1次産業", "フランス", "ロシア"],
+            explanation: "19世紀後半、電気や石油を動力源として重化学工業が発達した変化を「第2次産業革命」といいます。"
+          },
+          {
+            id: "u25_q2", section: "p.70 むすびつく国家と企業", type: "blank", label: "空欄 ②",
+            prompt: "アメリカ、ドイツなどの後発国が重工業を振興し、欧米諸国で〔 ② 〕が形成され、大銀行と結び国策を左右した。",
+            answer: "独占資本", accept: ["独占資本"],
+            choices: ["独占資本", "商業資本", "産業資本", "財閥"],
+            explanation: "不況下で企業の集中・独占が進み、大銀行と結びついた巨大な「独占資本」が国外に資源・市場・投資先を求めました。"
+          },
+          {
+            id: "u25_q3", section: "p.70 むすびつく国家と企業", type: "blank", label: "空欄 ③",
+            prompt: "20世紀はじめ、〔 ③ 〕運河の開通（1914年）で大西洋と太平洋が連結された。",
+            answer: "パナマ", accept: ["パナマ", "パナマ運河"],
+            choices: ["パナマ", "スエズ", "キール", "ミシシッピ"],
+            explanation: "アメリカが主導して開通させたパナマ運河により、大西洋と太平洋の航路が大幅に短縮されました。"
+          },
+          {
+            id: "u25_q4", section: "p.70 むすびつく国家と企業", type: "blank", label: "空欄 ④",
+            prompt: "アフリカ・太平洋地域での植民地獲得へ＝〔 ④ 〕主義の時代",
+            answer: "帝国", accept: ["帝国", "帝国主義"],
+            choices: ["帝国", "重商", "自由", "社会"],
+            explanation: "独占資本を背景に、列強が武力を伴って海外の植民地や勢力圏を拡大しようとした時代を「帝国主義の時代」といいます。"
+          },
+          {
+            id: "u25_q5", section: "p.70 アフリカの分割", type: "blank", label: "空欄 ⑤",
+            prompt: "アフリカ内陸部の探検をおこなった〔 ⑤ 〕、スタンリーらの探検が分割のきっかけとなった。",
+            answer: "リヴィングストン", accept: ["リヴィングストン", "リビングストン"],
+            choices: ["リヴィングストン", "セシル・ローズ", "ビスマルク", "マフディー"],
+            explanation: "宣教師・探検家のリヴィングストンと記者のスタンリーによる探検で、アフリカ内陸部の実態がヨーロッパに知られました。"
+          },
+          {
+            id: "u25_q6", section: "p.70 アフリカの分割", type: "blank", label: "空欄 ⑥",
+            prompt: "ベルギー王のコンゴ領有をめぐって1884〜85年にドイツのビスマルク主宰で〔 ⑥ 〕会議が開催された。",
+            answer: "ベルリン", accept: ["ベルリン", "ベルリン会議"],
+            choices: ["ベルリン", "ウィーン", "パリ", "ワシントン"],
+            explanation: "ビスマルクが主宰したベルリン会議（1884〜85年）でアフリカ分割のルールが決められました。"
+          },
+          {
+            id: "u25_q7", section: "p.70 アフリカの分割", type: "blank", label: "空欄 ⑦",
+            prompt: "ベルリン会議では、「アフリカの土地〔 ⑦ 〕権」が承認された。",
+            answer: "先占", accept: ["先占", "先占権"],
+            choices: ["先占", "領有", "自治", "門戸開放"],
+            explanation: "「先に占領して通告した国がその土地を領有できる」という先占権が認められ、列強のアフリカ分割競争が一気に激化しました。"
+          },
+          {
+            id: "u25_q8", section: "p.70 アフリカの分割", type: "blank", label: "空欄 ⑧",
+            prompt: "《イギリス》ケープ植民地から北進→〔 ⑧ 〕（ブール）戦争に勝利し、〔 ⑧ 〕連邦が成立した。",
+            answer: "南アフリカ", accept: ["南アフリカ", "南アフリカ連邦"],
+            choices: ["南アフリカ", "エジプト", "ローデシア", "アルジェリア"],
+            explanation: "金とダイヤモンドの支配をめぐってオランダ系移民（アフリカーナー／ブール人）と戦った南アフリカ（ブール）戦争に勝利し、1910年に南アフリカ連邦を成立させました。"
+          },
+          {
+            id: "u25_q9", section: "p.70 アフリカの分割", type: "blank", label: "空欄 ⑨",
+            prompt: "イギリスがエジプトから南進する際、スーダンで起きた抵抗運動は〔 ⑨ 〕の運動である。",
+            answer: "マフディー", accept: ["マフディー", "マフディ"],
+            choices: ["マフディー", "セポイ", "義和団", "ワフド"],
+            explanation: "スーダンではイスラム教の救世主（マフディー）を名乗る指導者のもとで激しい反英抵抗運動が起こりました。"
+          },
+          {
+            id: "u25_q10", section: "p.70 アフリカの分割", type: "blank", label: "空欄 ⑩",
+            prompt: "《フランス》アルジェリアから東進→エジプトから南下したイギリスと衝突：〔 ⑩ 〕事件（1898年）",
+            answer: "ファショダ", accept: ["ファショダ", "ファショダ事件"],
+            choices: ["ファショダ", "サライェヴォ", "モロッコ", "アガディール"],
+            explanation: "イギリスのアフリカ縦断政策とフランスの横断政策がスーダンのファショダで衝突しました（フランスが譲歩）。"
+          },
+          {
+            id: "u25_q11", section: "p.70 アフリカの分割", type: "blank", label: "空欄 ⑪",
+            prompt: "ドイツ皇帝〔 ⑪ 〕の進出策に対抗し、英仏は接近した。",
+            answer: "ヴィルヘルム2世", accept: ["ヴィルヘルム2世", "ウイルヘルム2世", "ウィルヘルム2世", "ヴィルヘルム２世"],
+            choices: ["ヴィルヘルム2世", "ビスマルク", "ニコライ2世", "フランツ・フェルディナント"],
+            explanation: "ビスマルクを罷免したドイツ皇帝ヴィルヘルム2世が「世界政策」を掲げて積極進出すると、警戒したイギリスとフランスが接近しました。"
+          },
+          {
+            id: "u25_q12", section: "p.70 アフリカの分割", type: "blank", label: "空欄 ⑫",
+            prompt: "ドイツに対抗して、1904年に〔 ⑫ 〕が成立した。",
+            answer: "英仏協商", accept: ["英仏協商"],
+            choices: ["英仏協商", "英露協商", "露仏同盟", "三国同盟"],
+            explanation: "ファショダ事件の対立を乗り越え、1904年に英仏協商が結ばれました（イギリスはエジプト、フランスはモロッコの権益を相互承認）。"
+          },
+          {
+            id: "u25_q13", section: "p.70 アフリカの分割", type: "blank", label: "空欄 ⑬",
+            prompt: "20世紀初頭までに〔 ⑬ 〕と〔 ⑭ リベリア 〕を除くアフリカ大陸全域を列強が分割した。（東アフリカの独立国）",
+            answer: "エチオピア", accept: ["エチオピア"],
+            choices: ["エチオピア", "エジプト", "モロッコ", "コンゴ"],
+            explanation: "エチオピアはイタリア軍を撃破（アドワの戦い）して独立を守り抜きました。"
+          },
+          {
+            id: "u25_q14", section: "p.70 アフリカの分割", type: "blank", label: "空欄 ⑭",
+            prompt: "20世紀初頭までに〔 ⑬ エチオピア 〕と〔 ⑭ 〕を除くアフリカ大陸全域を列強が分割した。（西アフリカの独立国）",
+            answer: "リベリア", accept: ["リベリア"],
+            choices: ["リベリア", "ナイジェリア", "アルジェリア", "スーダン"],
+            explanation: "リベリアはアメリカの解放奴隷によって建国された歴史をもち、独立を維持しました。"
+          },
+          {
+            id: "u25_q15", section: "p.70 太平洋の分割", type: "blank", label: "空欄 ⑮",
+            prompt: "《イギリス》19世紀、オーストラリアでは先住民〔 ⑮ 〕を圧迫した。",
+            answer: "アボリジニ", accept: ["アボリジニ"],
+            choices: ["アボリジニ", "マオリ", "インディアン", "カナカ"],
+            explanation: "オーストラリアの先住民はアボリジニです。イギリス人の入植により土地を奪われ圧迫されました。"
+          },
+          {
+            id: "u25_q16", section: "p.70 太平洋の分割", type: "blank", label: "空欄 ⑯",
+            prompt: "《イギリス》19世紀、ニュージーランドでは先住民〔 ⑯ 〕の抵抗を制圧した。",
+            answer: "マオリ", accept: ["マオリ", "マオリ族"],
+            choices: ["マオリ", "アボリジニ", "イヌイット", "タヒチ"],
+            explanation: "ニュージーランドの先住民はマオリ（マオリ人）です。"
+          },
+          {
+            id: "u25_q17", section: "p.70 太平洋の分割", type: "blank", label: "空欄 ⑰",
+            prompt: "《アメリカ》ハワイ併合（1898年）、アメリカ＝スペイン戦争→〔 ⑰ 〕を事実上の保護領とし、フィリピン・グアム・プエルトリコを支配下に置いた。",
+            answer: "キューバ", accept: ["キューバ"],
+            choices: ["キューバ", "メキシコ", "ハイチ", "パナマ"],
+            explanation: "1898年のアメリカ＝スペイン戦争の結果、アメリカはキューバを事実上の保護領とし、フィリピンなどを獲得しました。"
+          },
+          {
+            id: "u25_c1_1", section: "p.71 Check 1（風刺画）", type: "blank", label: "Check 1 - 問1",
+            prompt: "風刺画の後ろの傍聴席を占めている人々は何をあらわしているのだろうか。",
+            answer: "独占資本", accept: ["独占資本", "大企業", "資本家", "トラスト"],
+            choices: ["独占資本", "労働組合", "軍部", "農民代表"],
+            explanation: "アメリカ上院の傍聴席から議員を見下ろす巨大な人物たちは、巨大企業や銀行などの「独占資本」を風刺しています。"
+          },
+          {
+            id: "u25_c1_2", section: "p.71 Check 1（風刺画）", type: "essay", label: "Check 1 - 問2",
+            prompt: "後ろの巨体の人々に対して議員が小さく描かれ、傍聴席の上のプレートには「独占の独占による独占のための上院」と書かれている。このことから、この風刺画が何をあらわしているのか説明してみよう。",
+            answer: "独占資本が国の政策を左右するほどの力をもっていることを示している。",
+            explanation: "リンカーンの「人民の人民による人民のための政治」をもじり、巨大な独占資本が議会や政治を支配している様子を批判しています。"
+          },
+          {
+            id: "u25_c2_1", section: "p.71 Check 2（セシル・ローズ）", type: "blank", label: "Check 2 - ①",
+            prompt: "この絵の人物はケープ植民地の首相〔 ① 〕である。",
+            answer: "セシル・ローズ", accept: ["セシル・ローズ", "セシルローズ", "ローズ"],
+            choices: ["セシル・ローズ", "リヴィングストン", "スタンリー", "チェンバレン"],
+            explanation: "ケープ植民地首相のセシル・ローズは、カイロとケープタウンを結ぶアフリカ縦断政策（3C政策）を推進しました。"
+          },
+          {
+            id: "u25_c2_2", section: "p.71 Check 2（セシル・ローズ）", type: "blank", label: "Check 2 - ②",
+            prompt: "彼の左足は〔 ② 〕（北アフリカ）、右足は〔 ③ 南アフリカ 〕を踏みしめている。",
+            answer: "エジプト", accept: ["エジプト"],
+            choices: ["エジプト", "アルジェリア", "モロッコ", "チュニジア"],
+            explanation: "左足がエジプト（カイロ）、右足が南アフリカ（ケープタウン）にあり、南北をつなぐ電信線を握っています。"
+          },
+          {
+            id: "u25_c2_3", section: "p.71 Check 2（セシル・ローズ）", type: "blank", label: "Check 2 - ③",
+            prompt: "彼の右足は〔 ③ 〕を踏みしめている。（また、彼の退任後に起きた〔 ③ 〕戦争に勝利した）",
+            answer: "南アフリカ", accept: ["南アフリカ"],
+            choices: ["南アフリカ", "エジプト", "スーダン", "コンゴ"],
+            explanation: "ケープ植民地のある南アフリカとエジプトを結ぶことで、アフリカ大陸の縦断支配をめざしました。"
+          },
+          {
+            id: "u25_c2_4", section: "p.71 Check 2（セシル・ローズ）", type: "blank", label: "Check 2 - ④",
+            prompt: "銃を背にしている姿は〔 ④ 〕主義期の武力侵略を暗示している。",
+            answer: "帝国", accept: ["帝国", "帝国主義"],
+            choices: ["帝国", "重商", "社会", "民族"],
+            explanation: "銃を背負う姿は、武力を背景に植民地を拡大する帝国主義の時代を象徴しています。"
+          },
+          {
+            id: "u25_c2_5", section: "p.71 Check 2（セシル・ローズ）", type: "blank", label: "Check 2 - ⑤",
+            prompt: "彼の退任後、イギリスは〔 ⑤ 〕とダイヤモンドの支配をめぐる南アフリカ戦争に勝利した。",
+            answer: "金", accept: ["金", "ゴールド"],
+            choices: ["金", "石油", "石炭", "銀"],
+            explanation: "トランスヴァール共和国などで発見された「金」とダイヤモンドの利権をめぐって南アフリカ戦争が起こりました。"
+          },
+          {
+            id: "u25_c3_1", section: "p.71 Check 3（アフリカ分割地図）", type: "choice", label: "Check 3 - 問1・3（地図確認）",
+            prompt: "アフリカ分割の地図について、正しい組み合わせはどれ？（問1：英仏の進出方向 / 問3：20世紀初頭に独立を維持した国）",
+            answer: "英：南北（縦断）・仏：東西（横断） ／ 独立国：エチオピア・リベリア",
+            choices: [
+              "英：南北（縦断）・仏：東西（横断） ／ 独立国：エチオピア・リベリア",
+              "英：東西（横断）・仏：南北（縦断） ／ 独立国：エチオピア・リベリア",
+              "英：南北（縦断）・仏：東西（横断） ／ 独立国：エジプト・モロッコ",
+              "英：東西（横断）・仏：南北（縦断） ／ 独立国：南アフリカ・リベリア"
+            ],
+            explanation: "イギリスはエジプト〜ケープタウンの南北縦断、フランスはアルジェリア〜ジブチの東西横断をめざしました。独立を維持したのはエチオピアとリベリアの2か国です。"
+          },
+          {
+            id: "u25_c3_2", section: "p.71 Check 3（アフリカ分割地図）", type: "blank", label: "Check 3 - 問2",
+            prompt: "地図上のa（スーダン南部、英仏の進出線が交差する地点）でおきた事件は何か。",
+            answer: "ファショダ事件", accept: ["ファショダ事件", "ファショダ"],
+            choices: ["ファショダ事件", "サライェヴォ事件", "アガディール事件", "血の日曜日事件"],
+            explanation: "1898年、イギリスの縦断線とフランスの横断線がスーダンのファショダで衝突しました（ファショダ事件）。"
+          }
+        ]
+      },
+      {
+        id: "u30",
+        num: "30",
+        title: "緊迫する国際関係",
+        chapter: "第2編 第5章 第一次世界大戦と大衆社会",
+        pages: "p.84〜85",
+        textbookPages: "教科書 p.124〜125",
+        color: "#2563EB",
+        bgSoft: "#EFF6FF",
+        questions: [
+          {
+            id: "u30_q1", section: "p.84 緊迫する国際関係", type: "blank", label: "空欄 ①",
+            prompt: "ビスマルク外交の時代、ドイツ・ロシア・オーストリア＝ハンガリーの3か国で結ばれた〔 ① 〕同盟（1873）",
+            answer: "三帝", accept: ["三帝", "三帝同盟"],
+            choices: ["三帝", "三国", "露仏", "日英"],
+            explanation: "フランスの孤立化をはかるビスマルクは、ドイツ・オーストリア・ロシアの三帝同盟（1873年）を結びました。"
+          },
+          {
+            id: "u30_q2", section: "p.84 緊迫する国際関係", type: "blank", label: "空欄 ②",
+            prompt: "バルカン半島でロシアとオーストリアが対立すると、ビスマルクはロシアと〔 ② 〕条約（1887）を結んだ。",
+            answer: "再保障", accept: ["再保障", "再保障条約"],
+            choices: ["再保障", "三帝", "ベルリン", "サン＝ステファノ"],
+            explanation: "ロシアがフランスに接近するのを防ぐため、ビスマルクは1887年に独露間で秘密裏に再保障条約を結びました。"
+          },
+          {
+            id: "u30_q3", section: "p.84 緊迫する国際関係", type: "blank", label: "空欄 ③",
+            prompt: "1890年以降、ドイツ皇帝〔 ③ 〕が「世界政策」を掲げて対外進出を開始し、〔 ② 再保障 〕条約の更新を拒否した。",
+            answer: "ヴィルヘルム2世", accept: ["ヴィルヘルム2世", "ウイルヘルム2世", "ウィルヘルム2世", "ヴィルヘルム２世"],
+            choices: ["ヴィルヘルム2世", "ビスマルク", "ニコライ2世", "ウィルソン"],
+            explanation: "ヴィルヘルム2世はビスマルクを退陣させ、再保障条約の更新を拒否したため、ロシアとフランスが急接近しました。"
+          },
+          {
+            id: "u30_q4", section: "p.84 緊迫する国際関係", type: "blank", label: "空欄 ④",
+            prompt: "ロシアの東アジア進出に対抗し、1902年に日本とイギリスの間で〔 ④ 〕同盟が結ばれた。",
+            answer: "日英", accept: ["日英", "日英同盟"],
+            choices: ["日英", "露仏", "日露", "三国"],
+            explanation: "「光栄ある孤立」を続けていたイギリスが方針を転換し、1902年に日英同盟を結びました。"
+          },
+          {
+            id: "u30_q5", section: "p.84 緊迫する国際関係", type: "blank", label: "空欄 ⑤",
+            prompt: "イランでの勢力範囲を確定し、1907年に〔 ⑤ 〕協商が結ばれた。",
+            answer: "英露", accept: ["英露", "英露協商"],
+            choices: ["英露", "英仏", "露仏", "三国"],
+            explanation: "日露戦争後、イギリスとロシアは1907年に英露協商を結び、長年の対立を収束させました。"
+          },
+          {
+            id: "u30_q6", section: "p.84 緊迫する国際関係", type: "blank", label: "空欄 ⑥",
+            prompt: "アフリカ分割をめぐって、イギリスとフランスが1904年に〔 ⑥ 〕協商を結んだ。",
+            answer: "英仏", accept: ["英仏", "英仏協商"],
+            choices: ["英仏", "英露", "露仏", "日英"],
+            explanation: "1904年の英仏協商により、エジプト（英）とモロッコ（仏）の支配権を互いに認め合いました。"
+          },
+          {
+            id: "u30_q7", section: "p.84 緊迫する国際関係", type: "blank", label: "空欄 ⑦",
+            prompt: "再保障条約の更新拒否を受け、ロシアとフランスは1891〜94年に〔 ⑦ 〕同盟を結んだ。",
+            answer: "露仏", accept: ["露仏", "露仏同盟"],
+            choices: ["露仏", "英仏", "三帝", "三国"],
+            explanation: "フランスの資本とロシアの軍事力が結びつき、1891〜94年に露仏同盟が成立しました。"
+          },
+          {
+            id: "u30_q8", section: "p.84 緊迫する国際関係", type: "blank", label: "空欄 ⑧",
+            prompt: "20世紀はじめ、ヨーロッパ列強は三国同盟（独・墺・伊）と〔 ⑧ 〕（イギリス・フランス・ロシア）の二つのブロックへ分かれた。",
+            answer: "三国協商", accept: ["三国協商"],
+            choices: ["三国協商", "三国同盟", "三帝同盟", "国際連盟"],
+            explanation: "露仏同盟・英仏協商・英露協商の3つが揃うことで、1907年に「三国協商」体制が成立しました。"
+          },
+          {
+            id: "u30_q9", section: "p.84 バルカン半島の危機", type: "blank", label: "空欄 ⑨",
+            prompt: "20世紀はじめ、〔 ⑨ 〕半島は「〔 ⑩ ヨーロッパの導火線 〕」ともいえる地域になった。",
+            answer: "バルカン", accept: ["バルカン", "バルカン半島"],
+            choices: ["バルカン", "イベリア", "イタリア", "スカンディナヴィア"],
+            explanation: "オスマン帝国の衰退に伴い、多くの民族が混在し列強の利害が激突したバルカン半島が危機の中心となりました。"
+          },
+          {
+            id: "u30_q10", section: "p.84 バルカン半島の危機", type: "blank", label: "空欄 ⑩",
+            prompt: "バルカン半島は、小さな火種が列強の大戦につながりかねない「〔 ⑩ 〕」と呼ばれた。",
+            answer: "ヨーロッパの導火線", accept: ["ヨーロッパの導火線", "欧州の導火線"],
+            choices: ["ヨーロッパの導火線", "ヨーロッパの工場", "世界の工場", "鉄のカーテン"],
+            explanation: "バルカン諸国の対立が、背後にいる大国同士の戦争を引き起こす状態から「ヨーロッパの導火線」と呼ばれました。"
+          },
+          {
+            id: "u30_q11", section: "p.84 バルカン半島の危機", type: "blank", label: "空欄 ⑪",
+            prompt: "1908年にオスマン帝国で〔 ⑪ 〕革命が起こった。",
+            answer: "青年トルコ", accept: ["青年トルコ", "青年トルコ革命"],
+            choices: ["青年トルコ", "ロシア第一", "二月", "ドイツ"],
+            explanation: "青年トルコ革命によるオスマン帝国の混乱に乗じて、オーストリアが領土拡大に動きました。"
+          },
+          {
+            id: "u30_q12", section: "p.84 バルカン半島の危機", type: "blank", label: "空欄 ⑫",
+            prompt: "青年トルコ革命（1908）に乗じて、オーストリアが〔 ⑫ 〕を併合した。",
+            answer: "ボスニア・ヘルツェゴヴィナ", accept: ["ボスニア・ヘルツェゴヴィナ", "ボスニア・ヘルツェゴビナ", "ボスニアヘルツェゴビナ"],
+            choices: ["ボスニア・ヘルツェゴヴィナ", "セルビア", "ブルガリア", "アルバニア"],
+            explanation: "これに強く反発したのが、同じスラヴ系の統一をめざしていた隣国セルビアとロシアです。"
+          },
+          {
+            id: "u30_q13", section: "p.84 バルカン半島の危機", type: "blank", label: "空欄 ⑬",
+            prompt: "オーストリアの併合は、〔 ⑬ 〕主義を掲げるドイツが支持した。",
+            answer: "パン＝ゲルマン", accept: ["パン＝ゲルマン", "パン・ゲルマン", "パンゲルマン", "パン＝ゲルマン主義"],
+            choices: ["パン＝ゲルマン", "パン＝スラヴ", "帝国", "社会"],
+            explanation: "ドイツ民族の団結と勢力拡大をめざす「パン＝ゲルマン主義」を掲げるドイツ・オーストリア側と、ロシア側が対立しました。"
+          },
+          {
+            id: "u30_q14", section: "p.84 バルカン半島の危機", type: "blank", label: "空欄 ⑭",
+            prompt: "バルカン同盟（1912）は、〔 ⑭ 〕主義を支援するロシアが支持した。",
+            answer: "パン＝スラヴ", accept: ["パン＝スラヴ", "パン＝スラブ", "パン・スラヴ", "パンスラヴ", "パンスラブ"],
+            choices: ["パン＝スラヴ", "パン＝ゲルマン", "軍国", "民族自決"],
+            explanation: "ロシアは「パン＝スラヴ主義」を掲げてセルビアなどバルカン半島の諸国を支援し、パン＝ゲルマン主義と激しく対立しました。"
+          },
+          {
+            id: "u30_c1_1", section: "p.85 Check 1（風刺画の正誤）", type: "tf", label: "Check 1 - ①",
+            prompt: "「ヨーロッパ各国首脳との外交で苦労するビスマルクが、全てを放り投げて辞任しそうな状況をあらわしている。」",
+            answer: "誤",
+            explanation: "誤りです。ビスマルクは辞任しそうなのではなく、各国（ジャグリングの玉）のバランスを巧みに操っている様子が描かれています。"
+          },
+          {
+            id: "u30_c1_2", section: "p.85 Check 1（風刺画の正誤）", type: "tf", label: "Check 1 - ②",
+            prompt: "「ヨーロッパの平和と戦争のバランスをビスマルクがコントロールしているようにみえる。」",
+            answer: "正",
+            explanation: "正しいです。シーソーの上で絶妙にバランスをとりながらジャグリングをする姿は、ビスマルクの巧みな勢力均衡外交を表しています。"
+          },
+          {
+            id: "u30_c1_3", section: "p.85 Check 1（風刺画の正誤）", type: "tf", label: "Check 1 - ③",
+            prompt: "「弾薬の入った樽を踏みつけにしていることから、ビスマルクが軍事力によらない平和国家構築をめざしているようにみえる。」",
+            answer: "誤",
+            explanation: "誤りです。弾薬樽の上に乗っているのは、一触即発の危険や軍事力（鉄血政策・軍備）を背景に外交をおこなっていることを示唆しています。"
+          },
+          {
+            id: "u30_c1_4", section: "p.85 Check 1（風刺画の正誤）", type: "tf", label: "Check 1 - ④",
+            prompt: "「ビスマルクが平和的な外交よりも軍事力増強による外交をより意識しているようにみえる。」",
+            answer: "正",
+            explanation: "正しいです。足元の弾薬樽や周囲の大砲などから、軍事力を背景にした外交姿勢がうかがえます。"
+          },
+          {
+            id: "u30_c2_1", section: "p.85 Check 2（バルカン半島の地図）", type: "choice", label: "Check 2 - 問1・4（地図確認）",
+            prompt: "バルカン半島の地図について、正しい組み合わせはどれ？（問1：1908年にオーストリアが併合した地域 / 問4：バルカン同盟を結成した4か国）",
+            answer: "併合地域：ボスニア・ヘルツェゴヴィナ ／ バルカン同盟：セルビア・ブルガリア・モンテネグロ・ギリシア",
+            choices: [
+              "併合地域：ボスニア・ヘルツェゴヴィナ ／ バルカン同盟：セルビア・ブルガリア・モンテネグロ・ギリシア",
+              "併合地域：セルビア ／ バルカン同盟：ボスニア・ルーマニア・アルバニア・ギリシア",
+              "併合地域：ボスニア・ヘルツェゴヴィナ ／ バルカン同盟：ルーマニア・ブルガリア・トルコ・ギリシア",
+              "併合地域：クロアチア ／ バルカン同盟：セルビア・ルーマニア・モンテネグロ・イタリア"
+            ],
+            explanation: "オーストリアが1908年に併合したのはボスニア・ヘルツェゴヴィナです。1912年にバルカン同盟を結成したのはセルビア・ブルガリア・モンテネグロ・ギリシアの4か国です。"
+          },
+          {
+            id: "u30_c2_2", section: "p.85 Check 2（バルカン半島の地図）", type: "blank", label: "Check 2 - 問2",
+            prompt: "オーストリアがボスニア・ヘルツェゴヴィナを併合する要因となった出来事は何だろうか。",
+            answer: "青年トルコ革命", accept: ["青年トルコ革命", "青年トルコ"],
+            choices: ["青年トルコ革命", "ロシア第一革命", "イラン立憲革命", "辛亥革命"],
+            explanation: "1908年の青年トルコ革命によるオスマン帝国の混乱が、オーストリアによる併合の直接のきっかけとなりました。"
+          },
+          {
+            id: "u30_c2_3", section: "p.85 Check 2（バルカン半島の地図）", type: "blank", label: "Check 2 - 問3",
+            prompt: "併合から激化していったバルカン半島での対立の軸は何だったのだろうか。",
+            answer: "パン＝スラヴ主義とパン＝ゲルマン主義の対立",
+            accept: ["パン＝スラヴ主義とパン＝ゲルマン主義の対立", "パン＝スラヴ主義とパン＝ゲルマン主義", "パンスラヴ主義とパンゲルマン主義の対立", "パンスラヴ主義とパンゲルマン主義"],
+            choices: [
+              "パン＝スラヴ主義とパン＝ゲルマン主義の対立",
+              "自由主義と社会主義の対立",
+              "資本主義と共産主義の対立",
+              "イギリスとフランスの植民地対立"
+            ],
+            explanation: "ロシアが支援するパン＝スラヴ主義と、ドイツ・オーストリアが掲げるパン＝ゲルマン主義の対立が激化しました。"
+          },
+          {
+            id: "u30_c2_5", section: "p.85 Check 2（バルカン半島の地図）", type: "essay", label: "Check 2 - 問5",
+            prompt: "バルカン半島が「ヨーロッパの導火線」ともいえる地域になったというのはどういう意味だろうか、説明してみよう。",
+            answer: "オスマン帝国の衰退やバルカン諸民族の独立運動に乗じて列強はバルカンでの勢力拡大をめざし、それぞれバルカン諸国に軍事的・経済的援助をおこなった。そのため、バルカン諸国の対立が、導火線のように列強間の対立につながっていく状況を意味している。",
+            explanation: "「オスマン帝国の衰退」「列強の介入・援助」「諸国の対立が列強間の大戦に直結すること」の3点を押さえて説明できれば完璧です。"
+          }
+        ]
+      },
+      {
+        id: "u31",
+        num: "31",
+        title: "第一次世界大戦",
+        chapter: "第2編 第5章 第一次世界大戦と大衆社会",
+        pages: "p.86〜87",
+        textbookPages: "教科書 p.126〜127",
+        color: "#0D9488",
+        bgSoft: "#F0FDFA",
+        questions: [
+          {
+            id: "u31_q1", section: "p.86 大戦の勃発", type: "blank", label: "空欄 ①",
+            prompt: "1914年6月、オーストリア皇太子夫妻が暗殺された〔 ① 〕事件が起きた。",
+            answer: "サライェヴォ", accept: ["サライェヴォ", "サライェボ", "サラエボ", "サライェヴォ事件"],
+            choices: ["サライェヴォ", "ファショダ", "血の日曜日", "五・四"],
+            explanation: "1914年6月28日、ボスニアの州都サライェヴォでセルビア人青年によりオーストリア皇太子夫妻が暗殺されました。"
+          },
+          {
+            id: "u31_q2", section: "p.86 大戦の勃発", type: "blank", label: "空欄 ②",
+            prompt: "1914年7月、オーストリアが〔 ② 〕に宣戦し、第一次世界大戦が勃発した。",
+            answer: "セルビア", accept: ["セルビア"],
+            choices: ["セルビア", "ロシア", "フランス", "ベルギー"],
+            explanation: "オーストリアがセルビアに宣戦布告すると、ロシア・ドイツ・フランス・イギリスが次々と参戦し、世界大戦へと拡大しました。"
+          },
+          {
+            id: "u31_q3", section: "p.86 日本の参戦", type: "blank", label: "空欄 ③",
+            prompt: "1914年8月、第2次大隈重信内閣は〔 ③ 〕同盟を理由にドイツに宣戦した。",
+            answer: "日英", accept: ["日英", "日英同盟"],
+            choices: ["日英", "露仏", "日露", "三国"],
+            explanation: "日本は日英同盟の誼（よしみ）を理由に参戦し、中国山東省のドイツ権益（青島）や赤道以北のドイツ領南洋諸島を占領しました。"
+          },
+          {
+            id: "u31_q4", section: "p.86 日本の参戦", type: "blank", label: "空欄 ④",
+            prompt: "1915年、日本は中国に〔 ④ 〕を突きつけ、中国の反発とアメリカの警戒を招いた。",
+            answer: "二十一か条の要求", accept: ["二十一か条の要求", "21か条の要求", "二十一ヵ条の要求"],
+            choices: ["二十一か条の要求", "シベリア出兵", "石井・ランシング協定", "治外法権"],
+            explanation: "山東省のドイツ権益継承や旅順・大連の租借期限延長などを求めた「二十一か条の要求」は、中国で激しい反日運動を引き起こしました。"
+          },
+          {
+            id: "u31_q5", section: "p.86 日本の参戦", type: "blank", label: "空欄 ⑤",
+            prompt: "1916年に成立した〔 ⑤ 〕内閣は、中国政府に巨額の借款（西原借款）をおこない、石井・ランシング協定（1917）を結んだ。",
+            answer: "寺内正毅", accept: ["寺内正毅"],
+            choices: ["寺内正毅", "大隈重信", "原敬", "加藤高明"],
+            explanation: "寺内正毅内閣は段祺瑞政権への巨額の借款で中国への影響力拡大をめざしました。"
+          },
+          {
+            id: "u31_q6", section: "p.86 総力戦", type: "blank", label: "空欄 ⑥",
+            prompt: "東部戦線・西部戦線ともに長期戦となり、国家のあらゆる人的・物的資源を動員する〔 ⑥ 〕体制へ移行した。",
+            answer: "総力戦", accept: ["総力戦"],
+            choices: ["総力戦", "戦時共産主義", "塹壕戦", "冷戦"],
+            explanation: "軍需産業の統制、女性の労働動員、植民地からの動員など、国民全体で戦う「総力戦」となりました。"
+          },
+          {
+            id: "u31_q7", section: "p.86 戦争の終結", type: "blank", label: "空欄 ⑦",
+            prompt: "ドイツの〔 ⑦ 〕作戦により、1917年4月にアメリカが協商国側で参戦した。",
+            answer: "無制限潜水艦", accept: ["無制限潜水艦", "無制限潜水艦作戦"],
+            choices: ["無制限潜水艦", "電撃戦", "塹壕戦", "海上封鎖"],
+            explanation: "敵国周辺の船舶を無差別に攻撃するドイツの「無制限潜水艦作戦」により、アメリカ船が被害を受けたことが米参戦のきっかけとなりました。"
+          },
+          {
+            id: "u31_q8", section: "p.86 戦争の終結", type: "blank", label: "空欄 ⑧",
+            prompt: "キール軍港の水兵反乱から1918年11月に〔 ⑧ 〕革命が起こった。",
+            answer: "ドイツ", accept: ["ドイツ", "ドイツ革命"],
+            choices: ["ドイツ", "ロシア", "二月", "十月"],
+            explanation: "キール軍港の水兵の反乱が全国に広がり、ドイツ革命が勃発して帝国が崩壊しました。"
+          },
+          {
+            id: "u31_q9", section: "p.86 戦争の終結", type: "blank", label: "空欄 ⑨",
+            prompt: "ドイツ革命により、皇帝〔 ⑨ 〕が退位・亡命し、ドイツ臨時政府が休戦条約に調印して大戦が終結した。",
+            answer: "ヴィルヘルム2世", accept: ["ヴィルヘルム2世", "ウイルヘルム2世", "ウィルヘルム2世", "ヴィルヘルム２世"],
+            choices: ["ヴィルヘルム2世", "ニコライ2世", "ビスマルク", "ヒトラー"],
+            explanation: "皇帝ヴィルヘルム2世はオランダへ亡命し、1918年11月11日に休戦条約が結ばれ第一次世界大戦が終わりました。"
+          },
+          {
+            id: "u31_c1_1", section: "p.87 Check 1（大戦のようす）", type: "blank", label: "Check 1 - 問1",
+            prompt: "第一次世界大戦勃発のきっかけとなった、1914年6月におこった事件は何か。",
+            answer: "サライェヴォ事件", accept: ["サライェヴォ事件", "サライェヴォ", "サラエボ事件"],
+            choices: ["サライェヴォ事件", "ファショダ事件", "血の日曜日事件", "柳条湖事件"],
+            explanation: "1914年6月のサライェヴォ事件をきっかけに、7月にオーストリアがセルビアへ宣戦布告しました。"
+          },
+          {
+            id: "u31_c1_2", section: "p.87 Check 1（大戦のようす）", type: "blank", label: "Check 1 - 問2",
+            prompt: "ドイツ、オーストリアとともに同盟国側で参戦した二つの国はどこだろうか。",
+            answer: "ブルガリア、オスマン帝国", accept: ["ブルガリア、オスマン帝国", "ブルガリアとオスマン帝国", "オスマン帝国、ブルガリア"],
+            choices: [
+              "ブルガリア、オスマン帝国",
+              "イタリア、オスマン帝国",
+              "ブルガリア、ルーマニア",
+              "オスマン帝国、ギリシア"
+            ],
+            explanation: "同盟国側はドイツ・オーストリア＝ハンガリー・ブルガリア・オスマン帝国の4か国です（イタリアは三国同盟でしたが、後に協商国側で参戦）。"
+          },
+          {
+            id: "u31_c1_3", section: "p.87 Check 1（大戦のようす）", type: "essay", label: "Check 1 - 問3",
+            prompt: "ポスターを手がかりに、女性が大戦に果たした役割とその結果を説明してみよう。",
+            answer: "徴兵された男性に代わり、軍需工場への動員のほか多くの職場で女性が労働に従事した。（その結果、戦後に女性参政権の実現につながった）",
+            explanation: "総力戦のもとで女性が銃後の社会や軍需生産を支えたことが、戦後の女性の地位向上と参政権獲得につながりました。"
+          },
+          {
+            id: "u31_c1_4", section: "p.87 Check 1（大戦のようす）", type: "blank", label: "Check 1 - 問4",
+            prompt: "教科書p.126の写真について、戦争長期化の一因となったこのような戦いを何というか。",
+            answer: "塹壕戦", accept: ["塹壕戦", "ざんごう戦"],
+            choices: ["塹壕戦", "電撃戦", "ゲリラ戦", "総力戦"],
+            explanation: "機関銃などの新兵器の発達により、兵士は地面に掘った溝（塹壕）に潜んで膠着する「塹壕戦」となり、戦争が長期化しました。"
+          },
+          {
+            id: "u31_c1_5", section: "p.87 Check 1（大戦のようす）", type: "essay", label: "Check 1 - 問5",
+            prompt: "ヨーロッパだけでなくアフリカ、さらに中国なども戦場となったのはなぜだろうか。",
+            answer: "帝国主義の時代に列強がおこなった植民地獲得競争の結果、列強の対立が植民地に波及し、連動したため。",
+            explanation: "列強が世界各地に植民地や勢力圏をもっていたため、ヨーロッパでの戦争がそのまま植民地同士の戦いへと連動しました。"
+          },
+          {
+            id: "u31_c2_1", section: "p.87 Check 2（日本の参戦）", type: "choice", label: "Check 2 - 問1（地図確認）",
+            prompt: "第一次世界大戦中に日本が占領した地域の組み合わせとして正しいものはどれ？",
+            answer: "中国山東省の青島（ドイツ権益）と赤道以北のドイツ領南洋諸島",
+            choices: [
+              "中国山東省の青島（ドイツ権益）と赤道以北のドイツ領南洋諸島",
+              "朝鮮半島と台湾",
+              "フィリピンとグアム",
+              "ベトナムとインドネシア"
+            ],
+            explanation: "日本は1914年10月に赤道以北のドイツ領南洋諸島を、11月に山東半島の青島を占領しました。"
+          },
+          {
+            id: "u31_c2_2", section: "p.87 Check 2（日本の参戦）", type: "blank", label: "Check 2 - 問2",
+            prompt: "日本は何を理由に参戦したのだろうか。",
+            answer: "日英同盟", accept: ["日英同盟"],
+            choices: ["日英同盟", "日露協約", "三国同盟", "ヴェルサイユ条約"],
+            explanation: "イギリスからの要請もあり、日本は日英同盟を理由にドイツへ宣戦布告しました。"
+          },
+          {
+            id: "u31_c2_3", section: "p.87 Check 2（日本の参戦）", type: "essay", label: "Check 2 - 問3",
+            prompt: "日本が参戦した目的は何だろうか。",
+            answer: "アジアにおける勢力拡大をめざした。",
+            explanation: "ヨーロッパ列強が戦争でアジアから手を引いている間に、中国や太平洋地域での日本の権益・勢力を拡大する狙いがありました。"
+          },
+          {
+            id: "u31_c2_4", section: "p.87 Check 2（日本の参戦）", type: "essay", label: "Check 2 - 問4",
+            prompt: "大戦中、日本政府が中国政府に対しておこなったことは何だろうか。",
+            answer: "中国政府に二十一か条の要求を受諾させ、巨額の借款をおこなった。",
+            explanation: "大隈重信内閣の「二十一か条の要求」（1915年）と、寺内正毅内閣の巨額の借款（西原借款）の2つがポイントです。"
+          }
+        ]
+      },
+      {
+        id: "u32",
+        num: "32",
+        title: "ロシア革命とシベリア出兵",
+        chapter: "第2編 第5章 第一次世界大戦と大衆社会",
+        pages: "p.88〜89",
+        textbookPages: "教科書 p.128〜129",
+        color: "#7C3AED",
+        bgSoft: "#F5F3FF",
+        questions: [
+          {
+            id: "u32_q1", section: "p.88 ロシア第一革命（1905）", type: "blank", label: "空欄 ①",
+            prompt: "日露戦争中の1905年、首都〔 ① 〕で〔 ② 血の日曜日 〕事件が起きた。",
+            answer: "ペテルブルク", accept: ["ペテルブルク", "サンクトペテルブルク"],
+            choices: ["ペテルブルク", "モスクワ", "ペトログラード", "ウラジオストク"],
+            explanation: "当時のロシア帝国の首都はペテルブルクでした（大戦中にドイツ語風の響きを避けてペトログラードに改称）。"
+          },
+          {
+            id: "u32_q2", section: "p.88 ロシア第一革命（1905）", type: "blank", label: "空欄 ②",
+            prompt: "皇帝に請願しようとした民衆に軍隊が発砲した〔 ② 〕事件が起き、革命運動が全国に拡大した。",
+            answer: "血の日曜日", accept: ["血の日曜日", "血の日曜日事件"],
+            choices: ["血の日曜日", "二月革命", "サライェヴォ", "キール軍港"],
+            explanation: "1905年1月の血の日曜日事件をきっかけに、ロシア第一革命が始まりました。"
+          },
+          {
+            id: "u32_q3", section: "p.88 ロシア第一革命（1905）", type: "blank", label: "空欄 ③",
+            prompt: "革命運動が全国に拡大するなか、労働者・兵士・農民の評議会である〔 ③ 〕が結成された。",
+            answer: "ソヴィエト", accept: ["ソヴィエト", "ソビエト"],
+            choices: ["ソヴィエト", "ボリシェヴィキ", "コミンテルン", "ドゥーマ"],
+            explanation: "ソヴィエトとはロシア語で「評議会」を意味し、労働者や兵士の代表会議として結成されました。"
+          },
+          {
+            id: "u32_q4", section: "p.88 ロシア第一革命（1905）", type: "blank", label: "空欄 ④",
+            prompt: "皇帝〔 ④ 〕は日本と講和し、憲法公布と国会開設を約束した。（1917年の二月革命で退位）",
+            answer: "ニコライ2世", accept: ["ニコライ2世", "ニコライ２世"],
+            choices: ["ニコライ2世", "ヴィルヘルム2世", "アレクサンドル2世", "ピョートル1世"],
+            explanation: "ロマノフ朝最後の皇帝ニコライ2世は、1905年に十月勅令で譲歩したものの、1917年の二月革命で退位しました。"
+          },
+          {
+            id: "u32_q5", section: "p.88 二月革命（1917.3）", type: "blank", label: "空欄 ⑤",
+            prompt: "1917年3月、首都〔 ⑤ 〕で労働者がパンを求めるデモを起こし、二月革命（ロシア暦）が始まった。",
+            answer: "ペトログラード", accept: ["ペトログラード"],
+            choices: ["ペトログラード", "ペテルブルク", "モスクワ", "キエフ"],
+            explanation: "第一次世界大戦中にペテルブルクから「ペトログラード」へ改称されていました。女性労働者のデモから大規模ストライキへ発展しました。"
+          },
+          {
+            id: "u32_q6", section: "p.88 二月革命（1917.3）", type: "blank", label: "空欄 ⑥",
+            prompt: "戦争を継続する臨時政府に対し、〔 ⑥ 〕を指導する〔 ⑦ レーニン 〕は戦争に反対した。",
+            answer: "ボリシェヴィキ", accept: ["ボリシェヴィキ", "ボリシェビキ"],
+            choices: ["ボリシェヴィキ", "メンシェヴィキ", "ソヴィエト", "コミンテルン"],
+            explanation: "社会民主労働党の急進派であるボリシェヴィキ（多数派）がレーニンの指導のもとで反戦・革命を訴えました。"
+          },
+          {
+            id: "u32_q7", section: "p.88 二月革命〜十月革命", type: "blank", label: "空欄 ⑦",
+            prompt: "ボリシェヴィキを指導する〔 ⑦ 〕らは1917年11月に武装蜂起し、臨時政府を打倒して史上初の社会主義政権を樹立した。",
+            answer: "レーニン", accept: ["レーニン"],
+            choices: ["レーニン", "スターリン", "トロツキー", "ケレンスキー"],
+            explanation: "亡命先から帰国したレーニンが「四月テーゼ」を発表し、十月革命を指導しました。"
+          },
+          {
+            id: "u32_q8", section: "p.88 十月革命（1917.11）", type: "blank", label: "空欄 ⑧",
+            prompt: "社会主義政権は「土地に関する布告」と「〔 ⑧ 〕布告」を発表した。",
+            answer: "平和に関する", accept: ["平和に関する", "平和に関する布告"],
+            choices: ["平和に関する", "人権に関する", "民族自決に関する", "戦時共産主義に関する"],
+            explanation: "「平和に関する布告」では、無併合・無賠償・民族自決の原則にもとづく即時講和を呼びかけました。"
+          },
+          {
+            id: "u32_q9", section: "p.88 十月革命（1917.11）", type: "blank", label: "空欄 ⑨",
+            prompt: "1918年3月、ロシアは〔 ⑨ 〕条約でドイツと単独講和した。",
+            answer: "ブレスト＝リトフスク", accept: ["ブレスト＝リトフスク", "ブレスト・リトフスク", "ブレストリトフスク"],
+            choices: ["ブレスト＝リトフスク", "ヴェルサイユ", "ポーツマス", "サン＝ジェルマン"],
+            explanation: "多大な領土を失う条件をのんででも戦争から離脱するため、ドイツとブレスト＝リトフスク条約を結びました。"
+          },
+          {
+            id: "u32_q10", section: "p.88 干渉戦争・シベリア出兵", type: "blank", label: "空欄 ⑩",
+            prompt: "1918〜22年、革命の波及を恐れた英・仏・米・日などが反革命軍を支援して〔 ⑩ 〕戦争をおこなった。",
+            answer: "対ソ干渉", accept: ["対ソ干渉", "対ソ干渉戦争", "干渉"],
+            choices: ["対ソ干渉", "バルカン", "総力", "ブール"],
+            explanation: "ロシア革命の広がりを恐れた連合国（英・仏・米・日など）が反革命軍（白軍）を支援して出兵しました（対ソ干渉戦争）。"
+          },
+          {
+            id: "u32_q11", section: "p.88 干渉戦争・シベリア出兵", type: "blank", label: "空欄 ⑪",
+            prompt: "日本も〔 ⑪ 〕に出兵し、沿海州からバイカル湖周辺に及ぶ地域を占領した。",
+            answer: "シベリア", accept: ["シベリア", "シベリア出兵"],
+            choices: ["シベリア", "山東半島", "満州", "樺太"],
+            explanation: "1918年に日本はシベリア出兵をおこない、他国が撤退した後も1922年（北樺太は1925年）まで駐兵を続けました。"
+          },
+          {
+            id: "u32_q12", section: "p.88 干渉戦争・シベリア出兵", type: "blank", label: "空欄 ⑫",
+            prompt: "ソヴィエト政府は内戦と干渉戦争を乗り切るため、〔 ⑫ 〕体制をしいた。",
+            answer: "戦時共産主義", accept: ["戦時共産主義"],
+            choices: ["戦時共産主義", "新経済政策（ネップ）", "総力戦", "五か年計画"],
+            explanation: "重要産業の国有化や食糧の強制徴発などをおこなう「戦時共産主義」によって内戦を戦い抜きました。"
+          },
+          {
+            id: "u32_q13", section: "p.88 干渉戦争・シベリア出兵", type: "blank", label: "空欄 ⑬",
+            prompt: "1919年、世界革命をめざす国際組織〔 ⑬ 〕（第3インターナショナル）を組織した。",
+            answer: "コミンテルン", accept: ["コミンテルン"],
+            choices: ["コミンテルン", "国際連盟", "ボリシェヴィキ", "ワルシャワ条約機構"],
+            explanation: "各国の共産党を指導する国際組織として、1919年にモスクワでコミンテルンが結成されました。"
+          },
+          {
+            id: "u32_q14", section: "p.88 干渉戦争・シベリア出兵", type: "blank", label: "空欄 ⑭",
+            prompt: "1922年12月、〔 ⑭ 〕（ソ連）が成立した。",
+            answer: "ソヴィエト社会主義共和国連邦", accept: ["ソヴィエト社会主義共和国連邦", "ソビエト社会主義共和国連邦"],
+            choices: ["ソヴィエト社会主義共和国連邦", "ロシア連邦共和国", "ロシア帝国", "独立国家共同体"],
+            explanation: "1922年12月にロシアやウクライナなどが統合され、ソヴィエト社会主義共和国連邦（ソ連）が成立しました。"
+          },
+          {
+            id: "u32_c1", section: "p.89 Check（レーニンの演説）", type: "choice", label: "Check - 適切でないものを選ぶ",
+            prompt: "教科書p.129「レーニンの演説の描写」を読み、なぜ人々がレーニンを支持したのか、また大衆社会においてリーダーに必要とされる能力について述べた文として【適切でないもの】を1つ選ぼう。",
+            answer: "③ レーニンは資本主義を批判し、農民に迎合する政策をかかげたから。",
+            choices: [
+              "① レーニンは複雑な政治問題をやさしい言葉でわかりやすく説明したため。",
+              "② レーニンの演説内容は自然で、しかも話に無駄がなかったから。",
+              "③ レーニンは資本主義を批判し、農民に迎合する政策をかかげたから。",
+              "④ 指導者には、財産や教育の有無に関係なくあらゆる層の支持を得る能力が必要となる。",
+              "⑤ 指導者には、理解しやすい言葉で人々に訴えかける演説の才能が求められるようになる。",
+              "⑥ 指導者には、より幅広い人々に直接訴えかけるためにマス＝メディアを活用する能力が必要となる。"
+            ],
+            explanation: "資料からは「わかりやすい言葉」「自然で無駄のない演説」が支持されたことや、大衆社会における指導者の条件が読み取れますが、「農民に迎合する政策をかかげた」という記述は適切ではありません（正解：③）。"
+          },
+          {
+            id: "u32_p1", section: "p.89 Point（シベリア出兵）", type: "choice", label: "Point - 問1（地図確認）",
+            prompt: "シベリア出兵の地図で、日本軍が占領した地域はどこか？",
+            answer: "沿海州（ウラジオストク）からバイカル湖周辺（イルクーツク・チタ）および樺太北部",
+            choices: [
+              "沿海州（ウラジオストク）からバイカル湖周辺（イルクーツク・チタ）および樺太北部",
+              "モスクワからペトログラード周辺",
+              "中国山東半島と南洋諸島",
+              "朝鮮半島と台湾のみ"
+            ],
+            explanation: "日本軍はウラジオストクからシベリア鉄道沿いにイルクーツク・チタなどバイカル湖周辺まで進出し、北樺太も占領しました。"
+          },
+          {
+            id: "u32_p2", section: "p.89 Point（シベリア出兵）", type: "order", label: "Point - 問2（年代並べかえ）",
+            prompt: "日本の対外膨張に関する次の出来事を、年代の古いものから順に並べかえよう。",
+            items: [
+              { id: "a", text: "東清鉄道の長春・旅順間の利権を獲得した。" },
+              { id: "b", text: "韓国を植民地とした（韓国併合）。" },
+              { id: "c", text: "シベリア出兵をおこなった。" },
+              { id: "d", text: "義和団戦争に8か国連合軍として参戦した。" }
+            ],
+            answer: ["d", "a", "b", "c"],
+            explanation: "d: 義和団戦争（1900年）→ a: ポーツマス条約で利権獲得（1905年）→ b: 韓国併合（1910年）→ c: シベリア出兵（1918年）の順です！"
+          }
+        ]
+      },
+      {
+        id: "u34",
+        num: "34",
+        title: "ヴェルサイユ体制とワシントン体制",
+        chapter: "第2編 第5章 第一次世界大戦と大衆社会",
+        pages: "p.92〜93",
+        textbookPages: "教科書 p.132〜133",
+        color: "#D97706",
+        bgSoft: "#FFFBEB",
+        questions: [
+          {
+            id: "u34_q1", section: "p.92 大戦後の国際秩序", type: "blank", label: "空欄 ①",
+            prompt: "1919年1〜6月、戦勝国による〔 ① 〕講和会議が開かれた（敗戦国やソヴィエト政権は除外）。",
+            answer: "パリ", accept: ["パリ", "パリ講和会議"],
+            choices: ["パリ", "ウィーン", "ワシントン", "ベルリン"],
+            explanation: "大戦後の国際秩序を話し合うため、フランスのパリで講和会議が開かれました。"
+          },
+          {
+            id: "u34_q2", section: "p.92 大戦後の国際秩序", type: "blank", label: "空欄 ②",
+            prompt: "原則となったのは、アメリカ大統領〔 ② 〕の十四か条の平和原則と民族自決であった。",
+            answer: "ウィルソン", accept: ["ウィルソン", "ウイルソン"],
+            choices: ["ウィルソン", "ローズヴェルト", "レーニン", "クレマンソー"],
+            explanation: "アメリカ大統領ウィルソンが提唱した「十四か条の平和原則」が講和の理想として掲げられました。"
+          },
+          {
+            id: "u34_q3", section: "p.92 大戦後の国際秩序", type: "blank", label: "空欄 ③",
+            prompt: "ウィルソンが提唱した〔 ③ 〕の原則により、東ヨーロッパに新たな共和国が誕生した（アジア・アフリカには適用されず）。",
+            answer: "民族自決", accept: ["民族自決"],
+            choices: ["民族自決", "集団安全保障", "門戸開放", "専制主義"],
+            explanation: "「各民族が自らの帰属や政治体制を決定する」民族自決はヨーロッパでは適用されましたが、敗戦国以外の植民地には適用されませんでした。"
+          },
+          {
+            id: "u34_q4", section: "p.92 ヴェルサイユ体制", type: "blank", label: "空欄 ④",
+            prompt: "1919年6月に〔 ④ 〕条約が結ばれ、ドイツに過酷な条件（植民地放棄・領土割譲・軍備制限・巨額の賠償金）が強制された。",
+            answer: "ヴェルサイユ", accept: ["ヴェルサイユ", "ベルサイユ", "ヴェルサイユ条約"],
+            choices: ["ヴェルサイユ", "ブレスト＝リトフスク", "ロカルノ", "サン＝ジェルマン"],
+            explanation: "ヴェルサイユ条約によって作られたヨーロッパの新しい国際秩序を「ヴェルサイユ体制」といいます。"
+          },
+          {
+            id: "u34_q5", section: "p.92 ヴェルサイユ体制", type: "blank", label: "空欄 ⑤",
+            prompt: "ドイツ帝国崩壊後、民主的な憲法をもつ〔 ⑤ 〕共和国などが成立した。",
+            answer: "ヴァイマル", accept: ["ヴァイマル", "ワイマール", "ワイマル"],
+            choices: ["ヴァイマル", "パリ", "チェコスロヴァキア", "ポーランド"],
+            explanation: "1919年に成立したヴァイマル共和国は、当時世界で最も民主的な憲法（ヴァイマル憲法）をもちました。"
+          },
+          {
+            id: "u34_q6", section: "p.92 国際連盟", type: "blank", label: "空欄 ⑥",
+            prompt: "十四か条の平和原則にもとづき、1920年に〔 ⑥ 〕が発足した（日本は常任理事国入り）。",
+            answer: "国際連盟", accept: ["国際連盟"],
+            choices: ["国際連盟", "国際連合", "コミンテルン", "北大西洋条約機構"],
+            explanation: "ウィルソンの提唱により、世界平和の維持をめざす初の国際平和機構「国際連盟」が発足しました。"
+          },
+          {
+            id: "u34_q7", section: "p.92 国際連盟", type: "blank", label: "空欄 ⑦",
+            prompt: "国際連盟は〔 ⑦ 〕の理念（連盟規約違反国を他の加盟国が経済制裁する仕組み）を採用した。",
+            answer: "集団安全保障", accept: ["集団安全保障"],
+            choices: ["集団安全保障", "民族自決", "勢力均衡", "軍備制限"],
+            explanation: "同盟対立ではなく、国際社会全体で侵略国を制裁する「集団安全保障」の考え方が取り入れられました。"
+          },
+          {
+            id: "u34_q8", section: "p.92 国際連盟", type: "blank", label: "空欄 ⑧",
+            prompt: "《実効性への課題》提唱国である〔 ⑧ 〕が不参加となり、ドイツとソ連も当初除外された。",
+            answer: "アメリカ", accept: ["アメリカ", "アメリカ合衆国", "米国"],
+            choices: ["アメリカ", "イギリス", "フランス", "イタリア"],
+            explanation: "アメリカ議会が孤立主義を理由に条約の批准を拒否したため、提唱国アメリカ自身が国際連盟に参加しませんでした。"
+          },
+          {
+            id: "u34_q9", section: "p.92 ワシントン体制", type: "blank", label: "空欄 ⑨",
+            prompt: "1921〜1922年にアメリカの主導で〔 ⑨ 〕会議が開かれ、東アジア・太平洋地域の新国際秩序（〔 ⑨ 〕体制）が築かれた。",
+            answer: "ワシントン", accept: ["ワシントン"],
+            choices: ["ワシントン", "パリ", "ロンドン", "ジュネーヴ"],
+            explanation: "日本の中国・太平洋への進出を抑えるため、アメリカの主導でワシントン会議が開かれました。"
+          },
+          {
+            id: "u34_q10", section: "p.92 ワシントン体制", type: "blank", label: "空欄 ⑩",
+            prompt: "米・英・仏・日の間で太平洋地域の領土の現状維持を定めた〔 ⑩ 〕条約が結ばれた。",
+            answer: "四か国", accept: ["四か国", "4か国", "四ヵ国", "四か国条約"],
+            choices: ["四か国", "九か国", "五か国", "三か国"],
+            explanation: "米・英・仏・日の4か国が太平洋の島々の権益を相互尊重し、紛争を協議で解決することを定めました。"
+          },
+          {
+            id: "u34_q11", section: "p.92 ワシントン体制", type: "blank", label: "空欄 ⑪",
+            prompt: "四か国条約の締結にともない、〔 ⑪ 〕同盟が廃棄された。",
+            answer: "日英", accept: ["日英", "日英同盟"],
+            choices: ["日英", "露仏", "三国", "日露"],
+            explanation: "日本とイギリスの結びつきを警戒したアメリカの意向もあり、20年間続いた日英同盟が解消されました。"
+          },
+          {
+            id: "u34_q12", section: "p.92 ワシントン体制", type: "blank", label: "空欄 ⑫",
+            prompt: "中国の独立、主権尊重と門戸開放を確認した〔 ⑫ 〕条約が結ばれた。",
+            answer: "九か国", accept: ["九か国", "9か国", "九ヵ国", "九か国条約"],
+            choices: ["九か国", "四か国", "五か国", "日清講和"],
+            explanation: "九か国条約により、日本は山東省の旧ドイツ権益を中国に返還することになりました。"
+          },
+          {
+            id: "u34_q13", section: "p.92 ワシントン体制", type: "blank", label: "空欄 ⑬",
+            prompt: "主力艦の保有制限（米5：英5：日3など）を定めた〔 ⑬ 〕条約が結ばれた。",
+            answer: "ワシントン海軍軍縮", accept: ["ワシントン海軍軍縮", "ワシントン海軍軍縮条約", "海軍軍縮"],
+            choices: ["ワシントン海軍軍縮", "ロンドン海軍軍縮", "不戦", "ベルリン"],
+            explanation: "建艦競争による財政負担を抑えるため、主力艦（戦艦など）の保有比率が制限されました。"
+          },
+          {
+            id: "u34_c1_1", section: "p.93 Check 1（講和会議の絵画）", type: "blank", label: "Check 1 - ①",
+            prompt: "パリ講和会議では、アメリカ大統領〔 ① 〕の提唱した平和原則が会議の原則となった。",
+            answer: "ウィルソン", accept: ["ウィルソン", "ウイルソン"],
+            choices: ["ウィルソン", "クレマンソー", "ロイド＝ジョージ", "ビスマルク"],
+            explanation: "アメリカ大統領ウィルソンです。"
+          },
+          {
+            id: "u34_c1_2", section: "p.93 Check 1（講和会議の絵画）", type: "blank", label: "Check 1 - ②",
+            prompt: "ウィルソンが提唱した〔 ② 〕と〔 ③ 民族自決 〕が会議の原則となった。",
+            answer: "十四か条の平和原則", accept: ["十四か条の平和原則", "14か条の平和原則", "十四ヵ条の平和原則"],
+            choices: ["十四か条の平和原則", "二十一か条の要求", "門戸開放宣言", "平和に関する布告"],
+            explanation: "秘密外交の廃止、海洋の自由、軍備縮小などを含む「十四か条の平和原則」です。"
+          },
+          {
+            id: "u34_c1_3", section: "p.93 Check 1（講和会議の絵画）", type: "blank", label: "Check 1 - ③",
+            prompt: "〔 ② 十四か条の平和原則 〕とともに提唱された〔 ③ 〕が会議の原則となった。",
+            answer: "民族自決", accept: ["民族自決"],
+            choices: ["民族自決", "集団安全保障", "勢力均衡", "自由貿易"],
+            explanation: "「民族自決」の原則です。"
+          },
+          {
+            id: "u34_c1_4", section: "p.93 Check 1（講和会議の絵画）", type: "blank", label: "Check 1 - ④",
+            prompt: "アメリカとともに会議を主導した〔 ④ 〕と〔 ⑤ イギリス 〕は厳しい制裁を求めた。",
+            answer: "フランス", accept: ["フランス"],
+            choices: ["フランス", "イタリア", "日本", "ロシア"],
+            explanation: "大戦の主な戦場となったフランス（クレマンソー首相）はドイツへの徹底的な制裁を求めました。"
+          },
+          {
+            id: "u34_c1_5", section: "p.93 Check 1（講和会議の絵画）", type: "blank", label: "Check 1 - ⑤",
+            prompt: "アメリカ・フランスとともに会議を主導した〔 ⑤ 〕もドイツへの厳しい制裁を求めた。",
+            answer: "イギリス", accept: ["イギリス"],
+            choices: ["イギリス", "イタリア", "ベルギー", "スペイン"],
+            explanation: "イギリス（ロイド＝ジョージ首相）はフランスとともに厳しい賠償をドイツに課しました。"
+          },
+          {
+            id: "u34_c1_6", section: "p.93 Check 1（講和会議の絵画）", type: "blank", label: "Check 1 - ⑥",
+            prompt: "戦争の責任はすべて〔 ⑥ 〕にあるとして過酷な条件を強制された。調印の場所はかつて〔 ⑥ 〕帝国成立が宣言された場所だった。",
+            answer: "ドイツ", accept: ["ドイツ"],
+            choices: ["ドイツ", "オーストリア", "オスマン帝国", "ロシア"],
+            explanation: "1871年にドイツ帝国成立が宣言されたのと同じヴェルサイユ宮殿「鏡の間」で、屈辱的な条約調印がおこなわれました。"
+          },
+          {
+            id: "u34_c1_7", section: "p.93 Check 1（講和会議の絵画）", type: "blank", label: "Check 1 - ⑦",
+            prompt: "ヴェルサイユ宮殿鏡の間は、〔 ⑦ 〕戦争に勝利したビスマルクがドイツ帝国成立を宣言した場所であった。",
+            answer: "ドイツ＝フランス", accept: ["ドイツ＝フランス", "ドイツ・フランス", "普仏", "プロイセン＝フランス"],
+            choices: ["ドイツ＝フランス", "クリミア", "普墺", "第一次世界大"],
+            explanation: "1870〜71年のドイツ＝フランス戦争（普仏戦争）の勝利を記念して、フランス王宮であるヴェルサイユ宮殿でドイツ帝国が成立しました。"
+          },
+          {
+            id: "u34_c2_1", section: "p.93 Check 2（大戦後のヨーロッパ地図）", type: "choice", label: "Check 2 - 問1（地図確認）",
+            prompt: "大戦前のオーストリア＝ハンガリー帝国の領土は、戦後どのように変わったか？",
+            answer: "帝国が崩壊し、オーストリア・ハンガリー・チェコスロヴァキアなどの国々に解体された。",
+            choices: [
+              "帝国が崩壊し、オーストリア・ハンガリー・チェコスロヴァキアなどの国々に解体された。",
+              "領土をさらに拡大してバルカン半島全域を支配した。",
+              "そのままの領土を維持してソ連に編入された。",
+              "フランスとイギリスの植民地に分割された。"
+            ],
+            explanation: "多民族帝国であったオーストリア＝ハンガリー帝国は崩壊し、民族自決の原則により多くの独立国に分かれました。"
+          },
+          {
+            id: "u34_c2_2", section: "p.93 Check 2（大戦後のヨーロッパ地図）", type: "blank", label: "Check 2 - 問2",
+            prompt: "地図中のa（ドイツとソ連の間で独立を回復した国）の国名を答えよう。",
+            answer: "ポーランド", accept: ["ポーランド"],
+            choices: ["ポーランド", "チェコスロヴァキア", "ハンガリー", "フィンランド"],
+            explanation: "18世紀末に分割されて消滅していたポーランドが、第一次世界大戦後に独立を回復しました。"
+          },
+          {
+            id: "u34_c2_3", section: "p.93 Check 2（大戦後のヨーロッパ地図）", type: "blank", label: "Check 2 - 問3",
+            prompt: "地図中のb（オーストリアの北、ポーランドの南に新しく独立した国）の国名を答えよう。",
+            answer: "チェコスロヴァキア", accept: ["チェコスロヴァキア", "チェコスロバキア"],
+            choices: ["チェコスロヴァキア", "ポーランド", "ハンガリー", "ユーゴスラヴィア"],
+            explanation: "オーストリア＝ハンガリー帝国の崩壊にともない、北部にチェコスロヴァキアが成立しました。"
+          },
+          {
+            id: "u34_c2_4", section: "p.93 Check 2（大戦後のヨーロッパ地図）", type: "blank", label: "Check 2 - 問4",
+            prompt: "地図中のc（オーストリアの東に位置する国）の国名を答えよう。",
+            answer: "ハンガリー", accept: ["ハンガリー"],
+            choices: ["ハンガリー", "ルーマニア", "ブルガリア", "ユーゴスラヴィア"],
+            explanation: "オーストリアと分離し、小国ハンガリーとして独立しました。"
+          },
+          {
+            id: "u34_c2_5", section: "p.93 Check 2（大戦後のヨーロッパ地図）", type: "blank", label: "Check 2 - 問5",
+            prompt: "地図中のd（ドイツ西部、ライン川流域）はヴェルサイユ条約によりどのような区域とされたのだろうか。",
+            answer: "軍備禁止区域", accept: ["軍備禁止区域", "非武装地帯", "非武装区域"],
+            choices: ["軍備禁止区域", "国際管理地域", "フランスの領土", "委任統治領"],
+            explanation: "フランスとの国境に近いラインラント（d）は、ドイツ軍の駐留や要塞建設を禁止する「軍備禁止区域（非武装地帯）」とされました。"
+          }
+        ]
+      },
+      {
+        id: "u37",
+        num: "37",
+        title: "戦間期の欧米",
+        chapter: "第2編 第5章 第一次世界大戦と大衆社会",
+        pages: "p.98〜99",
+        textbookPages: "教科書 p.142〜143",
+        color: "#0284C7",
+        bgSoft: "#F0F9FF",
+        questions: [
+          {
+            id: "u37_q1", section: "p.98 戦間期のヨーロッパ（イギリス）", type: "blank", label: "空欄 ①",
+            prompt: "イギリスはインドなどの独立は認めず、カナダやオーストラリアなどの自治領と本国が対等な地位となる〔 ① 〕を形成した（1931年ウェストミンスター憲章）。",
+            answer: "イギリス連邦", accept: ["イギリス連邦", "英連邦"],
+            choices: ["イギリス連邦", "大英帝国", "国際連盟", "イギリス連邦経済会議"],
+            explanation: "1931年のウェストミンスター憲章によって、自治領（白人系の植民地）と本国が対等な「イギリス連邦」が成立しました。"
+          },
+          {
+            id: "u37_q2", section: "p.98 戦間期のヨーロッパ（フランス）", type: "blank", label: "空欄 ②",
+            prompt: "ドイツの賠償支払い遅延を理由に、フランスはベルギーと共同でドイツ最大の工業地帯である〔 ② 〕地方を占領した（1923〜25年）。",
+            answer: "ルール", accept: ["ルール", "ルール地方"],
+            choices: ["ルール", "ザール", "アルザス", "ラインラント"],
+            explanation: "フランスとベルギーによるルール占領に対し、ドイツは生産停止（消極的抵抗）で対抗したため、激しいインフレが発生しました。"
+          },
+          {
+            id: "u37_q3", section: "p.98 戦間期のヨーロッパ（イタリア）", type: "blank", label: "空欄 ③",
+            prompt: "ヴェルサイユ体制への不満を背景に、イタリアでは〔 ③ 〕党が台頭した。",
+            answer: "ファシスト", accept: ["ファシスト", "ファシスト党"],
+            choices: ["ファシスト", "ナチ", "ボリシェヴィキ", "社会民主"],
+            explanation: "戦後の混乱と領土問題への不満のなか、北部の中産階級や南部の地主層の支持を受けてファシスト党が勢力を伸ばしました。"
+          },
+          {
+            id: "u37_q4", section: "p.98 戦間期のヨーロッパ（イタリア）", type: "blank", label: "空欄 ④",
+            prompt: "ファシスト党を指導した〔 ④ 〕は、1922年のローマ進軍で政権を樹立した。",
+            answer: "ムッソリーニ", accept: ["ムッソリーニ"],
+            choices: ["ムッソリーニ", "ヒトラー", "スターリン", "フランコ"],
+            explanation: "ムッソリーニは1922年にローマ進軍をおこない、国王から組閣を命じられてファシスト政権を樹立しました。"
+          },
+          {
+            id: "u37_q5", section: "p.98 ヴァイマル共和国（ドイツ）", type: "blank", label: "空欄 ⑤",
+            prompt: "ドイツでは男女平等の普通選挙などを盛り込んだ民主的な〔 ⑤ 〕が制定され、ヴァイマル共和国が成立した。",
+            answer: "ヴァイマル憲法", accept: ["ヴァイマル憲法", "ワイマール憲法", "ワイマル憲法"],
+            choices: ["ヴァイマル憲法", "ベルリン憲章", "ビスマルク憲法", "ウェストミンスター憲章"],
+            explanation: "1919年に制定されたヴァイマル憲法は、社会権を保障するなど当時最も民主的な憲法でした。"
+          },
+          {
+            id: "u37_q6", section: "p.98 ヴァイマル共和国（ドイツ）", type: "blank", label: "空欄 ⑥",
+            prompt: "〔 ⑥ 〕内閣は新紙幣（レンテンマルク）を発行して激しいインフレを克服し、対外協調策を進めた。",
+            answer: "シュトレーゼマン", accept: ["シュトレーゼマン"],
+            choices: ["シュトレーゼマン", "ビスマルク", "エーベルト", "ヒトラー"],
+            explanation: "シュトレーゼマンは不動産などを担保とする新通貨レンテンマルク（1レンテンマルク＝1兆旧マルク）を発行し、インフレを収束させました。"
+          },
+          {
+            id: "u37_q7", section: "p.98 ヴァイマル共和国（ドイツ）", type: "blank", label: "空欄 ⑦",
+            prompt: "ドイツは1925年に〔 ⑦ 〕条約を結び、ラインラントの非武装化や国境の現状維持を確認し、国際連盟に加盟した。",
+            answer: "ロカルノ", accept: ["ロカルノ", "ロカルノ条約"],
+            choices: ["ロカルノ", "ヴェルサイユ", "ラパロ", "ブレスト＝リトフスク"],
+            explanation: "ロカルノ条約により独仏間の緊張が和らぎ、翌1926年にドイツは国際連盟への加盟を認められました。"
+          },
+          {
+            id: "u37_q8", section: "p.98 ヴァイマル共和国（ドイツ）", type: "blank", label: "空欄 ⑧",
+            prompt: "フランスの外相ブリアンとアメリカの国務長官ケロッグが中心となり、戦争を違法とした〔 ⑧ 〕条約（1928年）にドイツも関与した。",
+            answer: "不戦", accept: ["不戦", "不戦条約", "パリ不戦", "ケロッグ＝ブリアン"],
+            choices: ["不戦", "ロカルノ", "ワシントン", "四か国"],
+            explanation: "1928年の不戦条約（ケロッグ＝ブリアン条約）は、国策の手段としての戦争を放棄することを定めました。"
+          },
+          {
+            id: "u37_q9", section: "p.98 1920年代のアメリカ", type: "blank", label: "空欄 ⑨",
+            prompt: "1920年代のアメリカでは白人中産階級の規範が押しつけられ、〔 ⑨ 〕の制定がおこなわれた。",
+            answer: "禁酒法", accept: ["禁酒法"],
+            choices: ["禁酒法", "移民法", "ワグナー法", "全国産業復興法"],
+            explanation: "プロテスタント系白人中産階級（WASP）の道徳観から禁酒法が制定されましたが、密造酒やギャングの横行を招きました。"
+          },
+          {
+            id: "u37_q10", section: "p.98 1920年代のアメリカ", type: "blank", label: "空欄 ⑩",
+            prompt: "アメリカでは〔 ⑩ 〕主義の強化や社会主義の排除が進み、アジア系・東南欧系移民の排斥や差別が起きた。",
+            answer: "排外", accept: ["排外", "排外主義"],
+            choices: ["排外", "孤立", "帝国", "自由"],
+            explanation: "1924年の排日移民法など、アジア系や東南欧系移民を排除する排外主義が強まりました。"
+          },
+          {
+            id: "u37_c1_1", section: "p.99 Check 1（女性参政権）", type: "blank", label: "Check 1 - ①",
+            prompt: "第一次世界大戦は〔 ① 〕であったため、多くの女性が工場や第3次産業に就労した。",
+            answer: "総力戦", accept: ["総力戦"],
+            choices: ["総力戦", "塹壕戦", "干渉戦争", "局地戦"],
+            explanation: "国家の総力をあげて戦う総力戦となったため、労働力不足を補うために女性の動員が進みました。"
+          },
+          {
+            id: "u37_c1_2", section: "p.99 Check 1（女性参政権）", type: "blank", label: "Check 1 - ②",
+            prompt: "それまで〔 ② 〕によりほぼ占有されていた工場勤務などの第2次産業や運転手・車掌などに女性が就労し、徴用された〔 ② 〕兵士のかわりを担った。",
+            answer: "男性", accept: ["男性", "男"],
+            choices: ["男性", "外国人", "高齢者", "貴族"],
+            explanation: "前線に徴用された男性に代わり、女性が社会のさまざまな職場で働き、その貢献が戦後の女性参政権の実現につながりました。"
+          },
+          {
+            id: "u37_c1_3", section: "p.99 Check 1（女性参政権）", type: "blank", label: "Check 1 - ③",
+            prompt: "その結果、〔 ③ 〕の社会進出がすすみ、〔 ③ 〕参政権が認められるようになった。",
+            answer: "女性", accept: ["女性", "婦人"],
+            choices: ["女性", "労働者", "青年", "移民"],
+            explanation: "イギリス（1918年・1928年）、ドイツ（1918年）、アメリカ（1920年）など、1910〜20年代に多くの国で女性参政権が実現しました。"
+          },
+          {
+            id: "u37_c2_1", section: "p.99 Check 2（1920年代の資金の流れ）", type: "blank", label: "Check 2 - 問1 a",
+            prompt: "1920年代の国際経済の図で、ドイツからイギリス・フランスへ支払われる資金 a は何か。",
+            answer: "賠償金", accept: ["賠償金", "賠償"],
+            choices: ["賠償金", "戦債", "投資", "関税"],
+            explanation: "敗戦国ドイツはヴェルサイユ条約により、イギリス・フランスなどに莫大な「賠償金」を支払う義務を負いました。"
+          },
+          {
+            id: "u37_c2_2", section: "p.99 Check 2（1920年代の資金の流れ）", type: "blank", label: "Check 2 - 問1 b",
+            prompt: "1920年代の国際経済の図で、イギリス・フランスからアメリカへ返済される資金 b は何か。",
+            answer: "戦債", accept: ["戦債"],
+            choices: ["戦債", "賠償金", "借款", "保護関税"],
+            explanation: "大戦中にアメリカから借りていた戦費（戦債）を、イギリス・フランスはドイツからの賠償金を原資としてアメリカへ返済していました。"
+          },
+          {
+            id: "u37_c2_3", section: "p.99 Check 2（1920年代の資金の流れ）", type: "blank", label: "Check 2 - 問2",
+            prompt: "アメリカからドイツへの投資（c）は、1924年に〔 〕案が示されたことで本格的におこなわれるようになった。",
+            answer: "ドーズ", accept: ["ドーズ", "ドーズ案"],
+            choices: ["ドーズ", "ヤング", "マーシャル", "フーヴァー"],
+            explanation: "アメリカの銀行家ドーズがまとめた「ドーズ案」（1924年）により、ドイツの賠償負担が緩和され、アメリカ資本がドイツへ流入しました。"
+          }
+        ]
+      },
+      {
+        id: "u40",
+        num: "40",
+        title: "世界恐慌",
+        chapter: "第2編 第6章 経済危機と第二次世界大戦",
+        pages: "p.108",
+        textbookPages: "教科書 p.152〜153",
+        color: "#E11D48",
+        bgSoft: "#FFF1F2",
+        questions: [
+          {
+            id: "u40_q1", section: "p.108 世界恐慌と日本への波及", type: "blank", label: "空欄 ①",
+            prompt: "1929年10月、ニューヨーク証券取引所で株価が大暴落し、アメリカの資本に依存するヨーロッパなどへ拡大して〔 ① 〕となった。",
+            answer: "世界恐慌", accept: ["世界恐慌"],
+            choices: ["世界恐慌", "昭和恐慌", "金融恐慌", "オイルショック"],
+            explanation: "1929年10月24日（暗黒の木曜日）の株価大暴落をきっかけに、世界規模の深刻な不況「世界恐慌」が広がりました。"
+          },
+          {
+            id: "u40_q2", section: "p.108 世界恐慌と日本への波及", type: "blank", label: "空欄 ②",
+            prompt: "ヨーロッパでは工業生産低下・失業者増大から中産階級が没落し、政治が不安定化して〔 ② 〕勢力が台頭した。",
+            answer: "ファシズム", accept: ["ファシズム"],
+            choices: ["ファシズム", "自由主義", "社会民主主義", "国際協調"],
+            explanation: "ドイツのナチ党（1932年第一党）など、民主主義や議会制を否定して独裁をめざすファシズム勢力が台頭しました。"
+          },
+          {
+            id: "u40_q3", section: "p.108 世界恐慌と日本への波及", type: "blank", label: "空欄 ③",
+            prompt: "日本では株価・農産物価格の暴落により農村の窮乏や失業者増加が進み、〔 ③ 〕となった。",
+            answer: "昭和恐慌", accept: ["昭和恐慌"],
+            choices: ["昭和恐慌", "金融恐慌", "世界恐慌", "戦後恐慌"],
+            explanation: "世界恐慌の影響に加え、金解禁政策などが重なり、日本は深刻な「昭和恐慌」（1930〜31年）に陥りました。"
+          },
+          {
+            id: "u40_q4", section: "p.108 ブロック経済", type: "blank", label: "空欄 ④",
+            prompt: "イギリスは広大な植民地や自治領で排他的な経済圏を築くため、1932年に〔 ④ 〕会議（オタワ会議）を開いた。",
+            answer: "イギリス連邦経済", accept: ["イギリス連邦経済", "イギリス連邦経済会議", "オタワ"],
+            choices: ["イギリス連邦経済", "ワシントン", "ロカルノ", "ベルリン"],
+            explanation: "1932年、カナダのオタワで開かれたイギリス連邦経済会議により、連邦内の特恵関税と連邦外への高関税が決められました。"
+          },
+          {
+            id: "u40_q5", section: "p.108 ブロック経済", type: "blank", label: "空欄 ⑤",
+            prompt: "オタワ会議の結果、閉鎖的な〔 ⑤ 〕が形成された。",
+            answer: "スターリング＝ブロック", accept: ["スターリング＝ブロック", "スターリング・ブロック", "スターリングブロック", "ポンドブロック"],
+            choices: ["スターリング＝ブロック", "フラン＝ブロック", "ドル＝ブロック", "円ブロック"],
+            explanation: "イギリスの通貨ポンド（スターリング）を中心とする閉鎖的な経済圏「スターリング＝ブロック」が形成されました。"
+          },
+          {
+            id: "u40_q6", section: "p.108 ニューディール", type: "blank", label: "空欄 ⑥",
+            prompt: "アメリカでは〔 ⑥ 〕大統領が、政府が経済に積極的に介入するニューディール（新規まき直し）を推進した。",
+            answer: "フランクリン＝ローズヴェルト", accept: ["フランクリン＝ローズヴェルト", "フランクリン・ローズヴェルト", "フランクリン＝ルーズベルト", "ローズヴェルト", "ルーズベルト"],
+            choices: ["フランクリン＝ローズヴェルト", "ウィルソン", "フーヴァー", "セオドア＝ローズヴェルト"],
+            explanation: "1933年に就任したフランクリン＝ローズヴェルト大統領は、修正資本主義の立場からニューディール政策を実施しました。"
+          },
+          {
+            id: "u40_q7", section: "p.108 ニューディール", type: "blank", label: "空欄 ⑦",
+            prompt: "ニューディールでは、農民に生産制限をおこなわせて農産物価格を回復させる〔 ⑦ 〕（AAA）が制定された。",
+            answer: "農業調整法", accept: ["農業調整法"],
+            choices: ["農業調整法", "全国産業復興法", "ワグナー法", "社会保障法"],
+            explanation: "農業調整法（AAA）により作付面積を制限し、政府が補償金を払うことで農村の救済をはかりました。"
+          },
+          {
+            id: "u40_q8", section: "p.108 ニューディール", type: "blank", label: "空欄 ⑧",
+            prompt: "ニューディールでは、企業に価格・生産の規制をおこなわせる〔 ⑧ 〕（NIRA）が制定された。",
+            answer: "全国産業復興法", accept: ["全国産業復興法"],
+            choices: ["全国産業復興法", "農業調整法", "ワグナー法", "独占禁止法"],
+            explanation: "全国産業復興法（NIRA）で過当競争を規制するとともに、労働者の団結権や最低賃金を保障して購買力の回復をめざしました。"
+          },
+          {
+            id: "u40_q9", section: "p.108 スターリン体制", type: "blank", label: "空欄 ⑨",
+            prompt: "ソ連では新経済政策（ネップ）を停止し、1928年から長期目標にもとづく計画経済である〔 ⑨ 〕を開始した。",
+            answer: "第1次五か年計画", accept: ["第1次五か年計画", "第一次五か年計画", "第1次5か年計画", "五か年計画"],
+            choices: ["第1次五か年計画", "戦時共産主義", "新経済政策", "ニューディール"],
+            explanation: "重工業優先の「第1次五か年計画」によって急速な工業化が進められ、ソ連は世界恐慌の影響をほとんど受けませんでした。"
+          },
+          {
+            id: "u40_q10", section: "p.108 スターリン体制", type: "blank", label: "空欄 ⑩",
+            prompt: "ソ連では農業の〔 ⑩ 〕を進め、農民の小経営をまとめて工業労働者を創出した（農村の混乱・飢饉も発生）。",
+            answer: "集団化", accept: ["集団化", "農業の集団化"],
+            choices: ["集団化", "自由化", "私有化", "機械化"],
+            explanation: "コルホーズ（集団農場）などへの農業の集団化が強制的に進められ、富農の抵抗や深刻な飢饉も起こりました。"
+          },
+          {
+            id: "u40_q11", section: "p.108 スターリン体制", type: "blank", label: "空欄 ⑪",
+            prompt: "反対派の処刑・処罰（大粛清）を経て、〔 ⑪ 〕の独裁体制が確立した。",
+            answer: "スターリン", accept: ["スターリン"],
+            choices: ["スターリン", "レーニン", "トロツキー", "フルシチョフ"],
+            explanation: "レーニンの死後、権力闘争を制したスターリンは、1930年代の大粛清によって絶対的な独裁体制を確立しました。"
+          }
+        ]
+      }
+    ];
+
+    const ALL_QUESTIONS = UNITS.flatMap(u => u.questions.map(q => ({ ...q, unitId: u.id, unitNum: u.num, unitTitle: u.title, unitPages: u.pages })));
+    const Q_MAP = Object.fromEntries(ALL_QUESTIONS.map(q => [q.id, q]));
+
+    const STORAGE_KEY = "history_master_v1";
+    let state = {
+      tab: "home",
+      inputMode: "choice",
+      redSheet: true,
+      revealedIds: {},
+      progress: {},
+      reviewQueue: [],
+      quiz: null
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed.progress) state.progress = parsed.progress;
+          if (Array.isArray(parsed.reviewQueue)) state.reviewQueue = parsed.reviewQueue;
+          if (parsed.inputMode) state.inputMode = parsed.inputMode;
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          progress: state.progress,
+          reviewQueue: state.reviewQueue,
+          inputMode: state.inputMode
+        }));
+      } catch (e) {}
+    }
+
+    function normalizeText(str) {
+      return (str || "")
+        .trim()
+        .replace(/[Ａ-Ｚａ-ｚ０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0))
+        .replace(/\s+/g, "")
+        .replace(/[・＝=]/g, "")
+        .replace(/ヴ/g, "ブ")
+        .replace(/ヵ|ヶ/g, "か")
+        .toLowerCase();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      const text = document.getElementById("toast-text");
+      text.textContent = msg;
+      toast.classList.remove("opacity-0");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add("opacity-0"), 2200);
+    }
+
+    function render() {
+      const main = document.getElementById("main-content");
+      const btnBack = document.getElementById("btn-back");
+      const headerSub = document.getElementById("header-sub");
+      const headerTitle = document.getElementById("header-title");
+      const headerRight = document.getElementById("header-right");
+      const bottomNav = document.getElementById("bottom-nav");
+
+      const badge = document.getElementById("review-badge");
+      if (state.reviewQueue.length > 0) {
+        badge.textContent = state.reviewQueue.length;
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        const active = btn.dataset.tab === state.tab;
+        btn.classList.toggle("text-[#D94F3D]", active);
+        btn.classList.toggle("bg-[#FEF2F0]", active);
+        btn.classList.toggle("text-slate-400", !active);
+      });
+
+      const titleWrap = document.getElementById("header-title-wrap");
+      bottomNav.classList.remove("hidden");
+
+      if (state.tab === "quiz" && state.quiz) {
+        btnBack.classList.remove("hidden");
+        titleWrap.classList.add("hidden");
+        renderQuizHeaderRight(headerRight);
+        renderQuizView(main);
+      } else {
+        btnBack.classList.add("hidden");
+        headerRight.innerHTML = "";
+
+        if (state.tab === "home") {
+          titleWrap.classList.remove("hidden");
+          headerSub.textContent = "HISTORY WORKBOOK";
+          headerTitle.textContent = "歴史マスター";
+          renderHomeView(main);
+        } else if (state.tab === "list") {
+          titleWrap.classList.add("hidden");
+          renderListHeaderRight(headerRight);
+          renderListView(main);
+        } else if (state.tab === "review") {
+          titleWrap.classList.add("hidden");
+          renderReviewView(main);
+        }
+      }
+    }
+
+    function renderHomeView(container) {
+      const totalQ = ALL_QUESTIONS.length;
+      const correctQ = Object.values(state.progress).filter(p => p.status === "correct").length;
+      const pct = totalQ ? Math.round((correctQ / totalQ) * 100) : 0;
+
+      let html = `
+        <div class="space-y-5 animate-slide-up">
+          <div class="rounded-3xl p-5 text-white relative overflow-hidden" style="background: linear-gradient(135deg, #1E293B 0%, #334155 100%); box-shadow: 0 12px 28px rgba(30, 41, 59, 0.22);">
+            <div class="absolute -right-6 -top-6 w-32 h-32 rounded-full bg-white/5"></div>
+            <div class="absolute -right-2 bottom-2 w-20 h-20 rounded-full bg-[#D94F3D]/20"></div>
+            <div class="relative z-10 flex items-center justify-between">
+              <div>
+                <div class="text-xs font-semibold text-slate-300 tracking-wide">全体のマスター度</div>
+                <div class="mt-1 flex items-baseline gap-1.5">
+                  <span class="text-3xl font-extrabold">${pct}%</span>
+                  <span class="text-xs text-slate-300">(${correctQ} / ${totalQ} 問正解)</span>
+                </div>
+                <div class="mt-3 flex flex-wrap gap-2">
+                  <button onclick="startAllQuiz()" class="px-3.5 py-2 rounded-xl bg-[#D94F3D] hover:bg-[#c64332] text-white text-xs font-bold shadow-sm active:scale-95 transition">
+                    全単元を通しで解く
+                  </button>
+                  ${state.reviewQueue.length > 0 ? `
+                    <button onclick="startReviewQuiz()" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur active:scale-95 transition">
+                      ミス復習 (${state.reviewQueue.length}問)
+                    </button>
+                  ` : ""}
+                </div>
+              </div>
+              <div class="w-16 h-16 shrink-0 flex items-center justify-center rounded-2xl bg-white/10 border border-white/10">
+                <svg class="w-8 h-8 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-elevated rounded-2xl p-3.5 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-bold text-slate-800">空欄問題の解答スタイル</div>
+              <div class="text-[11px] text-slate-500">不正解でもすぐ答えと解説が見られます</div>
+            </div>
+            <div class="flex bg-slate-100 p-1 rounded-xl">
+              <button onclick="setInputMode('choice')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${state.inputMode === 'choice' ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-500'}">4択</button>
+              <button onclick="setInputMode('type')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${state.inputMode === 'type' ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-500'}">記述入力</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2.5 px-1">
+              <h2 class="text-sm font-extrabold text-slate-800">単元一覧（ページ順・タイトル順）</h2>
+              <span class="text-[11px] font-semibold text-slate-400">${UNITS.length} 単元</span>
+            </div>
+            <div class="space-y-3">
+      `;
+
+      UNITS.forEach(unit => {
+        const uTotal = unit.questions.length;
+        const uCorrect = unit.questions.filter(q => state.progress[q.id]?.status === "correct").length;
+        const uWrong = unit.questions.filter(q => state.progress[q.id]?.status === "wrong").length;
+        const uPct = Math.round((uCorrect / uTotal) * 100);
+
+        html += `
+          <div class="card-elevated rounded-2xl p-4 transition hover:shadow-md">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <div class="w-11 h-11 rounded-2xl flex items-center justify-center font-extrabold text-sm shrink-0" style="background:${unit.bgSoft}; color:${unit.color};">
+                  ${unit.num}
+                </div>
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">${unit.pages}</span>
+                    <span class="text-[11px] text-slate-400 font-medium">${unit.textbookPages}</span>
+                  </div>
+                  <h3 class="text-[15px] font-extrabold text-slate-800 mt-1 leading-snug">${unit.title}</h3>
+                  <div class="text-[11px] text-slate-400 mt-0.5">${unit.chapter}</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-3.5">
+              <div class="flex items-center justify-between text-[11px] font-semibold mb-1.5">
+                <span class="text-slate-500">全 ${uTotal} 問中 <strong class="text-slate-800">${uCorrect}</strong> 問正解${uWrong > 0 ? `・<span class="text-[#D94F3D]">${uWrong}問ミス</span>` : ""}</span>
+                <span style="color:${unit.color}">${uPct}%</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-500" style="width:${uPct}%; background:${unit.color};"></div>
+              </div>
+            </div>
+
+            <div class="mt-3.5 flex gap-2">
+              <button onclick="startUnitQuiz('${unit.id}')" class="flex-1 py-2.5 rounded-xl text-white text-xs font-bold active:scale-[0.98] transition shadow-sm" style="background:${unit.color};">
+                問題を解く
+              </button>
+              <button onclick="openUnitList('${unit.id}')" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold active:scale-[0.98] transition">
+                答え一覧
+              </button>
+            </div>
+          </div>
+        `;
+      });
+
+      html += `</div></div></div>`;
+      container.innerHTML = html;
+    }
+
+    function renderListHeaderRight(container) {
+      container.innerHTML = `
+        <button onclick="toggleRedSheet()" class="px-3 py-1.5 rounded-full text-xs font-bold transition flex items-center gap-1.5 ${state.redSheet ? 'bg-[#D94F3D] text-white shadow-sm' : 'bg-slate-200 text-slate-700'}">
+          <span>${state.redSheet ? '赤シート ON' : '答え表示中'}</span>
+        </button>
+      `;
+    }
+
+    function renderListView(container) {
+      let html = `
+        <div class="space-y-5 animate-slide-up">
+          <div class="rounded-2xl bg-amber-50 border border-amber-200/70 px-4 py-3 text-xs text-amber-900 flex items-center justify-between gap-2">
+            <span>${state.redSheet ? '赤い部分をタップすると答えを確認できます。' : 'すべての答えが表示されています。'}</span>
+            <button onclick="resetRevealed()" class="shrink-0 font-bold underline text-amber-800">リセット</button>
+          </div>
+      `;
+
+      UNITS.forEach(unit => {
+        html += `
+          <section id="list-${unit.id}" class="space-y-2.5">
+            <div class="sticky top-0 z-10 py-2 bg-[#FAF8F5]/95 backdrop-blur flex items-center justify-between border-b border-slate-200/80">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md text-xs font-extrabold text-white" style="background:${unit.color}">${unit.num}</span>
+                <h2 class="text-sm font-extrabold text-slate-800">${unit.title}</h2>
+              </div>
+              <span class="text-[11px] font-bold text-slate-500">${unit.pages}</span>
+            </div>
+            <div class="space-y-2">
+        `;
+
+        unit.questions.forEach(q => {
+          const isRevealed = !state.redSheet || !!state.revealedIds[q.id];
+          const answerText = q.type === "order" ? q.answer.join(" → ") : q.answer;
+          const status = state.progress[q.id]?.status;
+
+          html += `
+            <div class="card-elevated rounded-2xl p-3.5">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="text-[11px] font-bold text-slate-400">${q.section}｜${q.label}</span>
+                ${status === 'correct' ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600">正解済</span>' :
+                  status === 'wrong' ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-[#D94F3D]">要復習</span>' : ''}
+              </div>
+              <p class="text-[13px] text-slate-700 leading-relaxed mb-2">${q.prompt}</p>
+              <div class="flex items-start gap-2 pt-2 border-t border-slate-100">
+                <span class="text-[11px] font-bold text-slate-400 shrink-0 mt-0.5">答え</span>
+                <div onclick="toggleRevealItem('${q.id}')" class="text-[13px] font-bold leading-snug ${isRevealed ? 'text-[#D94F3D]' : 'red-sheet-mask'}">
+                  ${answerText}
+                </div>
+              </div>
+            </div>
+          `;
+        });
+
+        html += `</div></section>`;
+      });
+
+      html += `</div>`;
+      container.innerHTML = html;
+    }
+
+    function renderReviewView(container) {
+      if (state.reviewQueue.length === 0) {
+        container.innerHTML = `
+          <div class="py-16 text-center space-y-4 animate-slide-up">
+            <div class="w-16 h-16 mx-auto rounded-3xl bg-emerald-50 text-emerald-500 flex items-center justify-center">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            </div>
+            <div>
+              <h2 class="text-base font-extrabold text-slate-800">復習待ちの問題はありません</h2>
+              <p class="text-xs text-slate-500 mt-1">問題を解いて不正解だった問題や、答えを確認した問題が<br>自動でここにまとまります。</p>
+            </div>
+            <button onclick="switchTab('home')" class="px-5 py-2.5 rounded-xl bg-slate-800 text-white text-xs font-bold active:scale-95 transition">
+              単元一覧へ戻る
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const orderedIds = ALL_QUESTIONS.map(q => q.id).filter(id => state.reviewQueue.includes(id));
+
+      let html = `
+        <div class="space-y-4 animate-slide-up">
+          <div class="card-elevated rounded-2xl p-4 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-bold text-slate-500">ページ順・タイトル順</div>
+              <div class="text-base font-extrabold text-slate-800">${orderedIds.length} 問が復習待ち</div>
+            </div>
+            <button onclick="startReviewQuiz()" class="px-4 py-2.5 rounded-xl bg-[#D94F3D] text-white text-xs font-bold shadow-sm active:scale-95 transition">
+              復習スタート
+            </button>
+          </div>
+          <div class="space-y-2.5">
+      `;
+
+      orderedIds.forEach(id => {
+        const q = Q_MAP[id];
+        if (!q) return;
+        const ans = q.type === "order" ? q.answer.join(" → ") : q.answer;
+        html += `
+          <div class="card-elevated rounded-2xl p-4">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-[11px] font-bold text-[#D94F3D]">${q.unitPages}｜${q.unitNum} ${q.unitTitle}</span>
+              <button onclick="removeFromReview('${q.id}')" class="text-[11px] font-semibold text-slate-400 hover:text-slate-600">解除</button>
+            </div>
+            <div class="text-[11px] font-semibold text-slate-400 mb-1.5">${q.section}（${q.label}）</div>
+            <p class="text-[13px] text-slate-700 leading-relaxed mb-2.5">${q.prompt}</p>
+            <div class="rounded-xl bg-[#FEF2F0] px-3 py-2 text-xs">
+              <span class="font-bold text-[#D94F3D]">正解：</span>
+              <span class="font-bold text-slate-800">${ans}</span>
+            </div>
+          </div>
+        `;
+      });
+
+      html += `</div></div>`;
+      container.innerHTML = html;
+    }
+
+    function renderQuizHeaderRight(container) {
+      const qz = state.quiz;
+      if (!qz || qz.index >= qz.qIds.length) {
+        container.innerHTML = "";
+        return;
+      }
+      const q = Q_MAP[qz.qIds[qz.index]];
+      const showModeToggle = q.type === "blank";
+      container.innerHTML = `
+        <div class="flex items-center gap-2">
+          ${showModeToggle ? `
+            <button onclick="toggleQuizInputMode()" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">
+              ${state.inputMode === 'choice' ? '記述に切替' : '4択に切替'}
+            </button>
+          ` : ''}
+          <span class="text-xs font-extrabold text-slate-500">${qz.index + 1}/${qz.qIds.length}</span>
+        </div>
+      `;
+    }
+
+    function renderQuizView(container) {
+      const qz = state.quiz;
+
+      if (qz.index >= qz.qIds.length) {
+        const total = qz.qIds.length;
+        const pct = total ? Math.round((qz.scoreCorrect / total) * 100) : 0;
+        const wrongItems = qz.wrongIds || [];
+
+        container.innerHTML = `
+          <div class="space-y-5 py-4 animate-slide-up">
+            <div class="card-elevated rounded-3xl p-6 text-center">
+              <div class="w-16 h-16 mx-auto rounded-full flex items-center justify-center mb-3 ${pct >= 80 ? 'bg-emerald-50 text-emerald-500' : 'bg-amber-50 text-amber-500'}">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </div>
+              <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">SESSION COMPLETE</div>
+              <h2 class="text-xl font-extrabold text-slate-800 mt-1">おつかれさまでした！</h2>
+              <div class="mt-4 flex justify-center gap-6">
+                <div>
+                  <div class="text-2xl font-extrabold text-emerald-600">${qz.scoreCorrect}</div>
+                  <div class="text-[11px] font-bold text-slate-400">正解</div>
+                </div>
+                <div class="w-px bg-slate-200"></div>
+                <div>
+                  <div class="text-2xl font-extrabold text-[#D94F3D]">${qz.scoreWrong}</div>
+                  <div class="text-[11px] font-bold text-slate-400">ミス・確認</div>
+                </div>
+                <div class="w-px bg-slate-200"></div>
+                <div>
+                  <div class="text-2xl font-extrabold text-slate-800">${pct}%</div>
+                  <div class="text-[11px] font-bold text-slate-400">正答率</div>
+                </div>
+              </div>
+              <div class="mt-6 flex flex-col gap-2.5">
+                ${wrongItems.length > 0 ? `
+                  <button onclick="retryWrongInSession()" class="w-full py-3 rounded-2xl bg-[#D94F3D] text-white text-sm font-bold shadow-sm active:scale-[0.98] transition">
+                    間違えた ${wrongItems.length} 問だけやり直す
+                  </button>
+                ` : ''}
+                <button onclick="exitQuiz()" class="w-full py-3 rounded-2xl bg-slate-800 text-white text-sm font-bold active:scale-[0.98] transition">
+                  単元一覧へ戻る
+                </button>
+              </div>
+            </div>
+
+            ${wrongItems.length > 0 ? `
+              <div class="space-y-2.5">
+                <h3 class="text-xs font-extrabold text-slate-500 px-1">今回間違えた問題の答え</h3>
+                ${wrongItems.map(id => {
+                  const q = Q_MAP[id];
+                  const ans = q.type === "order" ? q.answer.join(" → ") : q.answer;
+                  return `
+                    <div class="card-elevated rounded-2xl p-3.5">
+                      <div class="text-[11px] font-bold text-slate-400 mb-1">${q.section}（${q.label}）</div>
+                      <p class="text-xs text-slate-700 mb-2">${q.prompt}</p>
+                      <div class="text-xs font-bold text-[#D94F3D]">正解：${ans}</div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            ` : ''}
+          </div>
+        `;
+        return;
+      }
+
+      const q = Q_MAP[qz.qIds[qz.index]];
+      const progressPct = Math.round(((qz.index) / qz.qIds.length) * 100);
+      const ansText = q.type === "order" ? q.answer.join(" → ") : q.answer;
+
+      const formattedPrompt = q.prompt.replace(/〔([^〕]+)〕/g, (_, inner) => {
+        if (qz.answered && q.type === "blank") {
+          return `<span class="blank-pill revealed">${q.answer}</span>`;
+        }
+        return `<span class="blank-pill">${inner.trim()}</span>`;
+      });
+
+      let interactionHtml = "";
+
+      if (!qz.answered) {
+        if (q.type === "blank" && state.inputMode === "type") {
+          interactionHtml = `
+            <div class="space-y-3">
+              <input id="type-input" type="text" placeholder="答えを入力..." autocomplete="off"
+                class="w-full px-4 py-3.5 rounded-2xl bg-white border-2 border-slate-200 focus:border-[#D94F3D] focus:outline-none text-sm font-bold text-slate-800" />
+              <div class="flex gap-2">
+                <button onclick="submitTypeAnswer()" class="flex-1 py-3.5 rounded-2xl bg-slate-800 text-white text-sm font-bold active:scale-[0.98] transition">
+                  答え合わせ
+                </button>
+                <button onclick="revealAnswerOnly()" class="px-4 py-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold active:scale-[0.98] transition">
+                  答えを見る
+                </button>
+              </div>
+            </div>
+          `;
+        } else if ((q.type === "blank" && state.inputMode === "choice") || q.type === "choice") {
+          if (!qz.shuffledChoices) {
+            qz.shuffledChoices = [...q.choices].sort(() => Math.random() - 0.5);
+          }
+          interactionHtml = `
+            <div class="space-y-2.5">
+              ${qz.shuffledChoices.map((c, i) => `
+                <button onclick="submitChoiceAnswer(${i})" class="w-full text-left px-4 py-3.5 rounded-2xl bg-white border border-slate-200 hover:border-slate-400 active:scale-[0.99] transition text-[13px] font-bold text-slate-800 flex items-center gap-3 shadow-sm">
+                  <span class="w-6 h-6 rounded-full bg-slate-100 text-slate-500 text-xs font-extrabold flex items-center justify-center shrink-0">${i + 1}</span>
+                  <span class="leading-snug">${c}</span>
+                </button>
+              `).join("")}
+              <button onclick="revealAnswerOnly()" class="w-full py-2.5 rounded-xl text-xs font-bold text-slate-500 hover:text-[#D94F3D] transition">
+                わからないので答えを見る
+              </button>
+            </div>
+          `;
+        } else if (q.type === "tf") {
+          interactionHtml = `
+            <div class="grid grid-cols-2 gap-3">
+              <button onclick="submitDirectAnswer('正')" class="py-5 rounded-2xl bg-white border-2 border-slate-200 hover:border-emerald-500 text-lg font-extrabold text-slate-800 active:scale-95 transition shadow-sm">
+                正（○）
+              </button>
+              <button onclick="submitDirectAnswer('誤')" class="py-5 rounded-2xl bg-white border-2 border-slate-200 hover:border-[#D94F3D] text-lg font-extrabold text-slate-800 active:scale-95 transition shadow-sm">
+                誤（×）
+              </button>
+            </div>
+          `;
+        } else if (q.type === "order") {
+          const sel = qz.orderSelection || [];
+          interactionHtml = `
+            <div class="space-y-3">
+              <div class="rounded-2xl bg-slate-100 p-3 min-h-[52px] flex items-center justify-between gap-2">
+                <div class="text-xs font-bold text-slate-700">
+                  選択した順：${sel.length ? sel.map(s => `<span class="inline-block px-2 py-0.5 mx-0.5 rounded bg-white text-[#D94F3D] shadow-sm">${s}</span>`).join("→") : '<span class="text-slate-400">古い順にタップしてください</span>'}
+                </div>
+                ${sel.length > 0 ? `<button onclick="resetOrderSelection()" class="text-xs font-bold text-slate-500 underline shrink-0">やり直す</button>` : ''}
+              </div>
+              <div class="space-y-2">
+                ${q.items.map(it => {
+                  const chosen = sel.includes(it.id);
+                  return `
+                    <button onclick="pickOrderItem('${it.id}')" ${chosen ? 'disabled' : ''} class="w-full text-left px-4 py-3 rounded-2xl border transition flex items-center gap-3 ${chosen ? 'bg-slate-100 border-slate-200 opacity-50' : 'bg-white border-slate-200 hover:border-slate-400 shadow-sm'}">
+                      <span class="w-7 h-7 rounded-lg bg-slate-800 text-white text-xs font-extrabold flex items-center justify-center shrink-0">${it.id}</span>
+                      <span class="text-xs font-bold text-slate-800 leading-snug">${it.text}</span>
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+              <div class="flex gap-2 pt-1">
+                <button onclick="submitOrderAnswer()" ${sel.length < q.items.length ? 'disabled' : ''} class="flex-1 py-3.5 rounded-2xl text-white text-sm font-bold transition ${sel.length === q.items.length ? 'bg-slate-800 active:scale-[0.98]' : 'bg-slate-300 cursor-not-allowed'}">
+                  この順番で判定
+                </button>
+                <button onclick="revealAnswerOnly()" class="px-4 py-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">
+                  答えを見る
+                </button>
+              </div>
+            </div>
+          `;
+        } else if (q.type === "essay") {
+          interactionHtml = `
+            <div class="space-y-3">
+              <textarea id="essay-input" rows="3" placeholder="頭の中で整理するか、ここにメモを書いてみよう（書かずに答えを見てもOK）"
+                class="w-full px-4 py-3 rounded-2xl bg-white border border-slate-200 focus:border-[#D94F3D] focus:outline-none text-xs text-slate-800 leading-relaxed"></textarea>
+              <button onclick="revealEssayModel()" class="w-full py-3.5 rounded-2xl bg-slate-800 text-white text-sm font-bold active:scale-[0.98] transition">
+                模範解答・ポイントを見る
+              </button>
+            </div>
+          `;
+        }
+      } else {
+        const isEssay = q.type === "essay";
+        if (isEssay && qz.essaySelfRated === false) {
+          interactionHtml = `
+            <div class="space-y-3 animate-slide-up">
+              <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 space-y-2">
+                <div class="text-xs font-extrabold text-emerald-700">模範解答</div>
+                <p class="text-[13px] font-bold text-slate-800 leading-relaxed">${q.answer}</p>
+                <div class="pt-2 border-t border-emerald-200/60 text-xs text-slate-600 leading-relaxed">
+                  <strong class="text-emerald-800">ポイント：</strong>${q.explanation}
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button onclick="rateEssay(false)" class="py-3.5 rounded-2xl bg-[#FEF2F0] border border-[#F2A69B] text-[#D94F3D] text-xs font-bold active:scale-95 transition">
+                  もう一度復習する
+                </button>
+                <button onclick="rateEssay(true)" class="py-3.5 rounded-2xl bg-emerald-600 text-white text-xs font-bold active:scale-95 transition">
+                  バッチリ覚えた！
+                </button>
+              </div>
+            </div>
+          `;
+        } else {
+          interactionHtml = `
+            <div class="space-y-3 animate-slide-up">
+              <div class="rounded-2xl p-4 border ${qz.isCorrect ? 'bg-emerald-50 border-emerald-200' : 'bg-[#FEF2F0] border-[#F2A69B]'}">
+                <div class="flex items-center justify-between mb-2">
+                  <div class="flex items-center gap-2">
+                    ${qz.isCorrect ? `
+                      <span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-xs font-extrabold">正解！</span>
+                    ` : `
+                      <span class="px-2.5 py-0.5 rounded-full bg-[#D94F3D] text-white text-xs font-extrabold">${qz.userAnswer === '（答えを確認）' ? '解答確認' : '不正解'}</span>
+                    `}
+                  </div>
+                  ${!qz.isCorrect && qz.userAnswer && qz.userAnswer !== '（答えを確認）' ? `
+                    <span class="text-[11px] font-semibold text-slate-500">あなたの解答：${qz.userAnswer}</span>
+                  ` : ''}
+                </div>
+
+                <div class="bg-white/80 rounded-xl p-3 border border-black/5 mb-2.5">
+                  <div class="text-[11px] font-bold text-slate-400">正しい答え</div>
+                  <div class="text-sm font-extrabold text-slate-900 mt-0.5">${ansText}</div>
+                </div>
+
+                <div class="text-xs text-slate-700 leading-relaxed">
+                  <strong class="text-slate-900">解説：</strong>${q.explanation}
+                </div>
+              </div>
+
+              <button onclick="nextQuestion()" class="w-full py-3.5 rounded-2xl bg-slate-800 text-white text-sm font-bold shadow-sm active:scale-[0.98] transition">
+                ${qz.index + 1 < qz.qIds.length ? '次の問題へ →' : '結果を見る →'}
+              </button>
+            </div>
+          `;
+        }
+      }
+
+      container.innerHTML = `
+        <div class="space-y-4 animate-slide-up">
+          <div class="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden">
+            <div class="h-full bg-[#D94F3D] transition-all duration-300" style="width:${progressPct}%"></div>
+          </div>
+
+          <div class="card-elevated rounded-3xl p-5">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">${q.section}</span>
+              <span class="text-[11px] font-extrabold text-[#D94F3D]">${q.label}</span>
+            </div>
+            <p class="text-[15px] font-semibold text-slate-800 leading-relaxed">${formattedPrompt}</p>
+          </div>
+
+          ${interactionHtml}
+        </div>
+      `;
+
+      const typeInput = document.getElementById("type-input");
+      if (typeInput) {
+        typeInput.focus();
+        typeInput.addEventListener("keydown", e => {
+          if (e.key === "Enter") submitTypeAnswer();
+        });
+      }
+    }
+
+    function switchTab(tab) {
+      state.tab = tab;
+      state.quiz = null;
+      render();
+      document.getElementById("main-content").scrollTo(0, 0);
+    }
+
+    function setInputMode(mode) {
+      state.inputMode = mode;
+      saveState();
+      render();
+      showToast(mode === "choice" ? "4択クイズモードに切り替えました" : "記述入力モードに切り替えました");
+    }
+
+    function toggleQuizInputMode() {
+      state.inputMode = state.inputMode === "choice" ? "type" : "choice";
+      saveState();
+      render();
+    }
+
+    function toggleRedSheet() {
+      state.redSheet = !state.redSheet;
+      render();
+    }
+
+    function toggleRevealItem(id) {
+      if (!state.redSheet) return;
+      state.revealedIds[id] = !state.revealedIds[id];
+      render();
+    }
+
+    function resetRevealed() {
+      state.revealedIds = {};
+      state.redSheet = true;
+      render();
+      showToast("答えをすべて隠しました");
+    }
+
+    function openUnitList(unitId) {
+      state.tab = "list";
+      render();
+      setTimeout(() => {
+        const el = document.getElementById("list-" + unitId);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 60);
+    }
+
+    function startUnitQuiz(unitId) {
+      const unit = UNITS.find(u => u.id === unitId);
+      if (!unit) return;
+      state.tab = "quiz";
+      state.quiz = {
+        title: `${unit.num} ${unit.title}`,
+        subtitle: unit.pages,
+        qIds: unit.questions.map(q => q.id),
+        index: 0,
+        answered: false,
+        isCorrect: false,
+        userAnswer: "",
+        shuffledChoices: null,
+        orderSelection: [],
+        essaySelfRated: true,
+        scoreCorrect: 0,
+        scoreWrong: 0,
+        wrongIds: []
+      };
+      render();
+    }
+
+    function startAllQuiz() {
+      state.tab = "quiz";
+      state.quiz = {
+        title: "全単元まとめ演習",
+        subtitle: "ページ順・タイトル順",
+        qIds: ALL_QUESTIONS.map(q => q.id),
+        index: 0,
+        answered: false,
+        isCorrect: false,
+        userAnswer: "",
+        shuffledChoices: null,
+        orderSelection: [],
+        essaySelfRated: true,
+        scoreCorrect: 0,
+        scoreWrong: 0,
+        wrongIds: []
+      };
+      render();
+    }
+
+    function startReviewQuiz() {
+      const orderedIds = ALL_QUESTIONS.map(q => q.id).filter(id => state.reviewQueue.includes(id));
+      if (!orderedIds.length) return;
+      state.tab = "quiz";
+      state.quiz = {
+        title: "間違い復習演習",
+        subtitle: `${orderedIds.length}問の復習`,
+        qIds: orderedIds,
+        index: 0,
+        answered: false,
+        isCorrect: false,
+        userAnswer: "",
+        shuffledChoices: null,
+        orderSelection: [],
+        essaySelfRated: true,
+        scoreCorrect: 0,
+        scoreWrong: 0,
+        wrongIds: []
+      };
+      render();
+    }
+
+    function retryWrongInSession() {
+      const wrongIds = [...(state.quiz.wrongIds || [])];
+      if (!wrongIds.length) return;
+      state.quiz = {
+        title: "ミス問題の再挑戦",
+        subtitle: `${wrongIds.length}問`,
+        qIds: wrongIds,
+        index: 0,
+        answered: false,
+        isCorrect: false,
+        userAnswer: "",
+        shuffledChoices: null,
+        orderSelection: [],
+        essaySelfRated: true,
+        scoreCorrect: 0,
+        scoreWrong: 0,
+        wrongIds: []
+      };
+      render();
+    }
+
+    function exitQuiz() {
+      state.quiz = null;
+      state.tab = "home";
+      render();
+    }
+
+    function recordResult(qId, isCorrect, userAnswer) {
+      const qz = state.quiz;
+      qz.answered = true;
+      qz.isCorrect = isCorrect;
+      qz.userAnswer = userAnswer;
+
+      if (isCorrect) {
+        qz.scoreCorrect++;
+        state.progress[qId] = { status: "correct", lastAnswer: userAnswer };
+        state.reviewQueue = state.reviewQueue.filter(id => id !== qId);
+      } else {
+        qz.scoreWrong++;
+        if (!qz.wrongIds.includes(qId)) qz.wrongIds.push(qId);
+        state.progress[qId] = { status: "wrong", lastAnswer: userAnswer };
+        if (!state.reviewQueue.includes(qId)) state.reviewQueue.push(qId);
+      }
+      saveState();
+      render();
+    }
+
+    function submitTypeAnswer() {
+      const input = document.getElementById("type-input");
+      const val = (input ? input.value : "").trim();
+      if (!val) {
+        showToast("答えを入力するか「答えを見る」を押してください");
+        return;
+      }
+      const q = Q_MAP[state.quiz.qIds[state.quiz.index]];
+      const normVal = normalizeText(val);
+      const accepts = (q.accept || [q.answer]).map(normalizeText);
+      const ok = accepts.includes(normVal);
+      recordResult(q.id, ok, val);
+    }
+
+    function submitChoiceAnswer(idx) {
+      const q = Q_MAP[state.quiz.qIds[state.quiz.index]];
+      const chosen = state.quiz.shuffledChoices[idx];
+      const ok = chosen === q.answer;
+      recordResult(q.id, ok, chosen);
+    }
+
+    function submitDirectAnswer(val) {
+      const q = Q_MAP[state.quiz.qIds[state.quiz.index]];
+      recordResult(q.id, val === q.answer, val);
+    }
+
+    function revealAnswerOnly() {
+      const q = Q_MAP[state.quiz.qIds[state.quiz.index]];
+      recordResult(q.id, false, "（答えを確認）");
+    }
+
+    function pickOrderItem(itemId) {
+      if (!state.quiz.orderSelection.includes(itemId)) {
+        state.quiz.orderSelection.push(itemId);
+        render();
+      }
+    }
+
+    function resetOrderSelection() {
+      state.quiz.orderSelection = [];
+      render();
+    }
+
+    function submitOrderAnswer() {
+      const q = Q_MAP[state.quiz.qIds[state.quiz.index]];
+      const sel = state.quiz.orderSelection;
+      const ok = JSON.stringify(sel) === JSON.stringify(q.answer);
+      recordResult(q.id, ok, sel.join(" → "));
+    }
+
+    function revealEssayModel() {
+      state.quiz.answered = true;
+      state.quiz.essaySelfRated = false;
+      render();
+    }
+
+    function rateEssay(ok) {
+      const q = Q_MAP[state.quiz.qIds[state.quiz.index]];
+      state.quiz.essaySelfRated = true;
+      recordResult(q.id, ok, ok ? "自己評価：覚えた" : "自己評価：要復習");
+      nextQuestion();
+    }
+
+    function nextQuestion() {
+      const qz = state.quiz;
+      qz.index++;
+      qz.answered = false;
+      qz.isCorrect = false;
+      qz.userAnswer = "";
+      qz.shuffledChoices = null;
+      qz.orderSelection = [];
+      qz.essaySelfRated = true;
+      render();
+      document.getElementById("main-content").scrollTo(0, 0);
+    }
+
+    function removeFromReview(id) {
+      state.reviewQueue = state.reviewQueue.filter(x => x !== id);
+      saveState();
+      render();
+      showToast("復習リストから解除しました");
+    }
+
+    function handleGlobalClose() {
+      if (state.tab !== "home") {
+        exitQuiz();
+      } else {
+        const modal = document.getElementById("close-modal");
+        if (modal) modal.classList.remove("hidden");
+      }
+    }
+
+    function closeModal() {
+      const modal = document.getElementById("close-modal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    function resetAllProgress() {
+      state.progress = {};
+      state.reviewQueue = [];
+      state.revealedIds = {};
+      saveState();
+      closeModal();
+      render();
+      showToast("学習データをリセットしました");
+    }
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+    document.getElementById("btn-back").addEventListener("click", exitQuiz);
+
+    loadState();
+    render();
+  </script>
+</body>
+</html>
